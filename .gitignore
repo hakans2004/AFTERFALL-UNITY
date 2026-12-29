@@ -1,0 +1,31 @@
+# Unity .gitignore for Afterfall
+# Lines listed here are NOT saved to Git. Unity can rebuild all of them.
+
+# --- Unity generated folders (project root only) ---
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# --- Game builds ---
+/[Bb]uild/
+/[Bb]uilds/
+
+# --- IDE files (recreated by Unity or the code editor) ---
+.vs/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+
+# --- Crash and OS junk ---
+sysinfo.txt
+mono_crash.*
+Thumbs.db
+.DS_Store
+
+# NOTE: never ignore *.meta files. They store the IDs that link assets together.
