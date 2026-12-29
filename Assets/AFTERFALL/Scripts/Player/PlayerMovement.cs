@@ -1,0 +1,116 @@
+// PlayerMovement.cs
+// Folder: Assets/Afterfall/Scripts/Player/
+//
+// Camera-relative walking and sprinting with a CharacterController.
+// A CharacterController handles slopes, steps and walls for us,
+// but it does NOT apply gravity, so we do that here.
+
+using UnityEngine;
+
+// [RequireComponent] adds these automatically when this script is added.
+[RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(PlayerInputReader))]
+[RequireComponent(typeof(PlayerLook))]
+[RequireComponent(typeof(PlayerStamina))]
+[RequireComponent(typeof(PlayerCrouch))]
+[RequireComponent(typeof(PlayerMelee))]
+public class PlayerMovement : MonoBehaviour
+{
+    [Header("Speed (metres per second)")]
+    [SerializeField] private float walkSpeed = 2.2f;
+    [SerializeField] private float sprintSpeed = 5f;
+    [SerializeField] private float crouchSpeed = 1.2f;
+    [SerializeField] private float attackMoveSpeed = 0.9f;    // while swinging
+
+    [Header("Stamina")]
+    [SerializeField] private float sprintCostPerSecond = 20f;
+
+    [Header("Feel")]
+    [SerializeField] private float acceleration = 12f;        // lower = heavier
+    [SerializeField] private float turnSpeed = 540f;          // degrees per second
+
+    [Header("Gravity")]
+    [SerializeField] private float gravity = -20f;            // stronger than real, feels less floaty
+    [SerializeField] private float groundStickForce = -2f;    // keeps us down on slopes
+
+    private CharacterController controller;
+    private PlayerInputReader input;
+    private PlayerLook look;
+    private PlayerStamina stamina;
+    private PlayerCrouch crouch;
+    private PlayerMelee melee;
+
+    private Vector3 horizontalVelocity;
+    private float verticalVelocity;
+
+    private void Awake()
+    {
+        // Cache components once. GetComponent every frame would be wasteful.
+        controller = GetComponent<CharacterController>();
+        input = GetComponent<PlayerInputReader>();
+        look = GetComponent<PlayerLook>();
+        stamina = GetComponent<PlayerStamina>();
+        crouch = GetComponent<PlayerCrouch>();
+        melee = GetComponent<PlayerMelee>();
+    }
+
+    private void Update()
+    {
+        // Clamp so that diagonal movement is not faster than straight movement.
+        Vector2 moveInput = Vector2.ClampMagnitude(input.Move, 1f);
+
+        // "Forward" means where the camera looks, ignoring up / down.
+        Quaternion cameraYaw = Quaternion.Euler(0f, look.Yaw, 0f);
+        Vector3 direction = cameraYaw * new Vector3(moveInput.x, 0f, moveInput.y);
+
+        // Sprint only when moving mostly forward and not exhausted.
+        bool wantsToSprint = input.IsSprintHeld && moveInput.y > 0.5f && !stamina.IsExhausted
+            && !melee.IsAttacking;
+
+        // Sprinting stands the player up, if there is room.
+        if (wantsToSprint)
+        {
+            crouch.TryStand();
+        }
+
+        bool isSprinting = wantsToSprint && !crouch.IsCrouching;
+        float speed = crouch.IsCrouching ? crouchSpeed : walkSpeed;
+
+        if (isSprinting)
+        {
+            speed = sprintSpeed;
+            stamina.Use(sprintCostPerSecond * Time.deltaTime);
+        }
+
+        // A swing slows the player down, which gives it weight.
+        if (melee.IsAttacking)
+        {
+            speed = attackMoveSpeed;
+        }
+
+        // Approach the target speed gradually to give the character some weight.
+        horizontalVelocity = Vector3.MoveTowards(
+            horizontalVelocity, direction * speed, acceleration * Time.deltaTime);
+
+        // While moving, turn the body toward the camera (over-the-shoulder style).
+        // While standing still, the camera can orbit around the character.
+        // A swing also turns the body, so attacks go where the camera looks.
+        if (moveInput.sqrMagnitude > 0.01f || melee.IsAttacking)
+        {
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation, cameraYaw, turnSpeed * Time.deltaTime);
+        }
+
+        // Do not let falling speed build up while standing on the ground.
+        if (controller.isGrounded && verticalVelocity < 0f)
+        {
+            verticalVelocity = groundStickForce;
+        }
+
+        verticalVelocity += gravity * Time.deltaTime;
+
+        // One Move call per frame keeps isGrounded reliable.
+        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
+        controller.Move(velocity * Time.deltaTime);
+    }
+}
