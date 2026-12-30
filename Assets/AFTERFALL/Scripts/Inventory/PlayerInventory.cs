@@ -58,12 +58,48 @@ public class PlayerInventory : MonoBehaviour
         return amount;
     }
 
+    // How many of this item are carried, counting every slot.
+    public int Count(ItemData item)
+    {
+        int total = 0;
+
+        foreach (Slot slot in slots)
+        {
+            if (slot.Item == item) total += slot.Count;
+        }
+
+        return total;
+    }
+
+    // Takes up to "amount" of an item. Returns how many were really taken.
+    public int Remove(ItemData item, int amount)
+    {
+        int taken = 0;
+
+        // Backwards, so removing an empty slot does not skip the next one.
+        for (int i = slots.Count - 1; i >= 0 && taken < amount; i--)
+        {
+            if (slots[i].Item != item) continue;
+
+            int moved = Mathf.Min(amount - taken, slots[i].Count);
+            slots[i].Count -= moved;
+            taken += moved;
+
+            if (slots[i].Count <= 0) slots.RemoveAt(i);
+        }
+
+        return taken;
+    }
+
     // Uses one item from the slot with this index (0 = first).
     public void Use(int index)
     {
         if (health.IsDead || index < 0 || index >= slots.Count) return;
 
         Slot slot = slots[index];
+
+        // Ammo and similar items are not used up by pressing their number.
+        if (!slot.Item.Usable) return;
 
         survival.Eat(slot.Item.HungerRestore);
         survival.Drink(slot.Item.ThirstRestore);

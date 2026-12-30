@@ -36,6 +36,7 @@ public class PlayerMelee : MonoBehaviour
     private PlayerInputReader input;
     private PlayerStamina stamina;
     private PlayerCrouch crouch;
+    private PlayerFirearm firearm;
 
     private float timer;
     private bool hasHit;
@@ -45,6 +46,7 @@ public class PlayerMelee : MonoBehaviour
         input = GetComponent<PlayerInputReader>();
         stamina = GetComponent<PlayerStamina>();
         crouch = GetComponent<PlayerCrouch>();
+        firearm = GetComponent<PlayerFirearm>();
     }
 
     private void Update()
@@ -53,7 +55,9 @@ public class PlayerMelee : MonoBehaviour
         {
             UpdateSwing();
         }
-        else if (input.AttackPressed && !stamina.IsExhausted)
+        // While aiming or reloading, the hands are busy with the pistol.
+        else if (input.AttackPressed && !stamina.IsExhausted
+            && (firearm == null || !firearm.IsBusy))
         {
             StartSwing();
         }
@@ -93,6 +97,9 @@ public class PlayerMelee : MonoBehaviour
         }
     }
 
+    [Header("Ragdoll")]
+    [SerializeField] private float hitPush = 40f;     // how hard a kill throws the body
+
     private void ApplyHit()
     {
         Vector3 origin = transform.position + Vector3.up * hitHeight;
@@ -117,7 +124,9 @@ public class PlayerMelee : MonoBehaviour
 
             if (damaged.Add(health))
             {
-                health.TakeDamage(damage);
+                // The point on the target nearest to the swing, pushed away from us.
+                Vector3 hitPoint = other.ClosestPoint(origin);
+                health.TakeDamage(damage, hitPoint, direction.normalized * hitPush);
             }
         }
     }

@@ -18,6 +18,10 @@ public class Health : MonoBehaviour
     public event Action Died;
 
     public bool IsDead { get; private set; }
+
+    // Where the last hit landed and how hard it pushed. Used by the ragdoll.
+    public Vector3 LastHitPoint { get; private set; }
+    public Vector3 LastHitPush { get; private set; }
     public float Normalized => currentHealth / maxHealth;   // 0 = dead, 1 = full
 
     private void Awake()
@@ -25,12 +29,23 @@ public class Health : MonoBehaviour
         currentHealth = maxHealth;
     }
 
+    // For damage without a direction, such as hunger.
     public void TakeDamage(float amount)
+    {
+        TakeDamage(amount, transform.position, Vector3.zero);
+    }
+
+    // For hits from weapons and attacks.
+    public void TakeDamage(float amount, Vector3 hitPoint, Vector3 push)
     {
         if (IsDead || amount <= 0f)
         {
             return;
         }
+
+        // Stored before the events run, so listeners can read them.
+        LastHitPoint = hitPoint;
+        LastHitPush = push;
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
 

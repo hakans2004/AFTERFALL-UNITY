@@ -28,6 +28,11 @@ public class PlayerDeath : MonoBehaviour
         GetComponent<PlayerCrouch>().enabled = false;
         GetComponent<PlayerMelee>().enabled = false;
 
+        if (TryGetComponent(out PlayerFirearm firearm))
+        {
+            firearm.enabled = false;
+        }
+
         if (TryGetComponent(out PlayerInteractor interactor))
         {
             interactor.enabled = false;
@@ -35,7 +40,11 @@ public class PlayerDeath : MonoBehaviour
 
         // velocity keeps the value of the last Move call, so move by zero once.
         // Without this the walk animation would keep playing.
-        GetComponent<CharacterController>().Move(Vector3.zero);
+        var controller = GetComponent<CharacterController>();
+        controller.Move(Vector3.zero);
+
+        // Off, so it does not push against the falling ragdoll.
+        controller.enabled = false;
         Debug.Log("Player died.");
     }
 }

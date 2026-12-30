@@ -14,6 +14,9 @@ public class ItemData : ScriptableObject
     [SerializeField] private string displayName = "Item";
     [SerializeField, Min(1)] private int maxStack = 5;       // how many fit in one slot
 
+    [Tooltip("Untick for items that cannot be eaten or applied, such as ammo.")]
+    [SerializeField] private bool usable = true;
+
     [Header("Effects when used")]
     [SerializeField] private float hungerRestore;
     [SerializeField] private float thirstRestore;
@@ -22,6 +25,7 @@ public class ItemData : ScriptableObject
     // Read-only, so the game cannot change the asset by accident.
     public string DisplayName => displayName;
     public int MaxStack => maxStack;
+    public bool Usable => usable;
     public float HungerRestore => hungerRestore;
     public float ThirstRestore => thirstRestore;
     public float HealthRestore => healthRestore;

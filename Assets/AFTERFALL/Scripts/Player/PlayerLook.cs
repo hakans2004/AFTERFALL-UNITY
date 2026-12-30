@@ -24,6 +24,10 @@ public class PlayerLook : MonoBehaviour
     [SerializeField] private float minPitch = -60f;           // looking up
     [SerializeField] private float maxPitch = 70f;            // looking down
 
+    [Header("Aiming")]
+    [SerializeField] private float aimSensitivity = 0.6f;     // 1 = same as normal
+
+    private PlayerFirearm firearm;
     private PlayerInputReader input;
     private float pitch;                                      // up / down angle
 
@@ -33,6 +37,7 @@ public class PlayerLook : MonoBehaviour
     private void Awake()
     {
         input = GetComponent<PlayerInputReader>();
+        firearm = GetComponent<PlayerFirearm>();
 
         // Start by looking where the player already faces.
         Yaw = transform.eulerAngles.y;
@@ -54,10 +59,22 @@ public class PlayerLook : MonoBehaviour
         // A stick is a speed, so it must be multiplied by deltaTime.
         look += input.StickLook * (stickSensitivity * Time.deltaTime);
 
+        // Slower camera while aiming makes small corrections easier.
+        if (firearm != null && firearm.IsAiming)
+        {
+            look *= aimSensitivity;
+        }
+
         Yaw = Mathf.Repeat(Yaw + look.x, 360f);
         pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
 
         // ".rotation" is in world space, so the body turning does not affect it.
         cameraTarget.rotation = Quaternion.Euler(pitch, Yaw, 0f);
+    }
+
+    // Kicks the view upward after a shot. A negative pitch looks up.
+    public void AddRecoil(float degrees)
+    {
+        pitch = Mathf.Clamp(pitch - degrees, minPitch, maxPitch);
     }
 }

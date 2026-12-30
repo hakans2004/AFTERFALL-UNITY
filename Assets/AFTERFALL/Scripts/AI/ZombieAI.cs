@@ -61,6 +61,14 @@ public class ZombieAI : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         health = GetComponent<Health>();
+
+        // A spawned prefab cannot hold a reference to a scene object,
+        // so it looks the player up itself.
+        if (player == null)
+        {
+            player = FindAnyObjectByType<PlayerNoise>().transform;
+        }
+
         playerHealth = player.GetComponent<Health>();
         playerNoise = player.GetComponent<PlayerNoise>();
         playerController = player.GetComponent<CharacterController>();
@@ -200,7 +208,9 @@ public class ZombieAI : MonoBehaviour
 
             if (DistanceToPlayer() <= attackRange + 0.3f)
             {
-                playerHealth.TakeDamage(attackDamage);
+                Vector3 chest = player.position + Vector3.up * 1.2f;
+                Vector3 push = (player.position - transform.position).normalized * 30f;
+                playerHealth.TakeDamage(attackDamage, chest, push);
             }
         }
 

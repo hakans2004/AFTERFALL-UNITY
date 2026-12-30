@@ -21,6 +21,17 @@ public class PlayerNoise : MonoBehaviour
     private CharacterController controller;
     private PlayerCrouch crouch;
 
+    // A short loud noise, such as a gunshot.
+    private float burstRadius;
+    private float burstEndTime;
+
+    // Makes the player audible within "radius" metres for "duration" seconds.
+    public void MakeNoise(float radius, float duration)
+    {
+        burstRadius = radius;
+        burstEndTime = Time.time + duration;
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -32,15 +43,24 @@ public class PlayerNoise : MonoBehaviour
     {
         get
         {
-            // Ignore falling: only movement along the ground makes footsteps.
-            Vector3 velocity = controller.velocity;
-            velocity.y = 0f;
-            float speed = velocity.magnitude;
+            // Normal footstep noise.
+            float footsteps = FootstepRadius();
 
-            if (speed < 0.2f) return 0f;
-            if (crouch.IsCrouching) return crouchRadius;
-
-            return speed > sprintSpeedThreshold ? sprintRadius : walkRadius;
+            // The louder of the two wins.
+            return Time.time < burstEndTime ? Mathf.Max(burstRadius, footsteps) : footsteps;
         }
+    }
+
+    private float FootstepRadius()
+    {
+        // Ignore falling: only movement along the ground makes footsteps.
+        Vector3 velocity = controller.velocity;
+        velocity.y = 0f;
+        float speed = velocity.magnitude;
+
+        if (speed < 0.2f) return 0f;
+        if (crouch.IsCrouching) return crouchRadius;
+
+        return speed > sprintSpeedThreshold ? sprintRadius : walkRadius;
     }
 }

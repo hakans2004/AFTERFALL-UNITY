@@ -21,6 +21,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float sprintSpeed = 5f;
     [SerializeField] private float crouchSpeed = 1.2f;
     [SerializeField] private float attackMoveSpeed = 0.9f;    // while swinging
+    [SerializeField] private float aimSpeed = 1.3f;           // while aiming the pistol
 
     [Header("Stamina")]
     [SerializeField] private float sprintCostPerSecond = 20f;
@@ -39,6 +40,7 @@ public class PlayerMovement : MonoBehaviour
     private PlayerStamina stamina;
     private PlayerCrouch crouch;
     private PlayerMelee melee;
+    private PlayerFirearm firearm;
 
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
@@ -52,6 +54,7 @@ public class PlayerMovement : MonoBehaviour
         stamina = GetComponent<PlayerStamina>();
         crouch = GetComponent<PlayerCrouch>();
         melee = GetComponent<PlayerMelee>();
+        firearm = GetComponent<PlayerFirearm>();
     }
 
     private void Update()
@@ -63,9 +66,11 @@ public class PlayerMovement : MonoBehaviour
         Quaternion cameraYaw = Quaternion.Euler(0f, look.Yaw, 0f);
         Vector3 direction = cameraYaw * new Vector3(moveInput.x, 0f, moveInput.y);
 
+        bool isAiming = firearm != null && firearm.IsAiming;
+
         // Sprint only when moving mostly forward and not exhausted.
         bool wantsToSprint = input.IsSprintHeld && moveInput.y > 0.5f && !stamina.IsExhausted
-            && !melee.IsAttacking;
+            && !melee.IsAttacking && !isAiming;
 
         // Sprinting stands the player up, if there is room.
         if (wantsToSprint)
@@ -82,6 +87,12 @@ public class PlayerMovement : MonoBehaviour
             stamina.Use(sprintCostPerSecond * Time.deltaTime);
         }
 
+        // Aiming is slow and careful.
+        if (isAiming)
+        {
+            speed = Mathf.Min(speed, aimSpeed);
+        }
+
         // A swing slows the player down, which gives it weight.
         if (melee.IsAttacking)
         {
@@ -95,7 +106,7 @@ public class PlayerMovement : MonoBehaviour
         // While moving, turn the body toward the camera (over-the-shoulder style).
         // While standing still, the camera can orbit around the character.
         // A swing also turns the body, so attacks go where the camera looks.
-        if (moveInput.sqrMagnitude > 0.01f || melee.IsAttacking)
+        if (moveInput.sqrMagnitude > 0.01f || melee.IsAttacking || isAiming)
         {
             transform.rotation = Quaternion.RotateTowards(
                 transform.rotation, cameraYaw, turnSpeed * Time.deltaTime);

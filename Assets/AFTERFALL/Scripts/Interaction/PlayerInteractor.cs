@@ -65,7 +65,7 @@ public class PlayerInteractor : MonoBehaviour
             // Dot product: 1 = straight ahead, 0 = to the side, -1 = behind.
             float score = Vector3.Dot(forward, flat.normalized);
 
-            if (score <= bestScore || IsBlocked(chest, other.bounds.center)) continue;
+            if (score <= bestScore || IsBlocked(chest, other)) continue;
 
             best = candidate;
             bestScore = score;
@@ -75,9 +75,17 @@ public class PlayerInteractor : MonoBehaviour
     }
 
     // No picking things up through walls.
-    private bool IsBlocked(Vector3 from, Vector3 to)
+    private bool IsBlocked(Vector3 from, Collider target)
     {
         int mask = wallLayers & ~(1 << gameObject.layer);
-        return Physics.Linecast(from, to, mask, QueryTriggerInteraction.Ignore);
+
+        if (!Physics.Linecast(from, target.bounds.center, out RaycastHit hit, mask,
+                QueryTriggerInteraction.Ignore))
+        {
+            return false;
+        }
+
+        // A solid object such as a crate is hit by its own line. That is not a wall.
+        return hit.collider != target;
     }
 }

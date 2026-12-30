@@ -20,6 +20,9 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction attackAction;
     private InputAction interactAction;
     private InputAction inventoryAction;
+    private InputAction aimAction;
+    private InputAction reloadAction;
+    private InputAction restartAction;
 
     // "=>" makes a read-only property: the value is read each time it is asked for.
     public Vector2 Move => moveAction.ReadValue<Vector2>();
@@ -37,6 +40,11 @@ public class PlayerInputReader : MonoBehaviour
     public bool AttackPressed => attackAction.WasPressedThisFrame();
     public bool InteractPressed => interactAction.WasPressedThisFrame();
     public bool InventoryPressed => inventoryAction.WasPressedThisFrame();
+
+    public bool IsAimHeld => aimAction.IsPressed();           // hold to aim
+    public bool ReloadPressed => reloadAction.WasPressedThisFrame();
+
+    public bool RestartPressed => restartAction.WasPressedThisFrame();  // after death
 
     // Which number key (1-9) went down this frame? Returns 0-8, or -1 for none.
     public int PressedSlot()
@@ -81,6 +89,15 @@ public class PlayerInputReader : MonoBehaviour
         interactAction.AddBinding("<Gamepad>/buttonWest");
 
         inventoryAction = new InputAction("Inventory", InputActionType.Button, "<Keyboard>/tab");
+
+        restartAction = new InputAction("Restart", InputActionType.Button, "<Keyboard>/enter");
+        restartAction.AddBinding("<Gamepad>/start");
+
+        aimAction = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
+        aimAction.AddBinding("<Gamepad>/leftTrigger");
+
+        reloadAction = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
+        reloadAction.AddBinding("<Gamepad>/buttonNorth");
     }
 
     // Actions only report input while they are enabled.
@@ -94,6 +111,9 @@ public class PlayerInputReader : MonoBehaviour
         attackAction.Enable();
         interactAction.Enable();
         inventoryAction.Enable();
+        aimAction.Enable();
+        reloadAction.Enable();
+        restartAction.Enable();
     }
 
     private void OnDisable()
@@ -106,6 +126,9 @@ public class PlayerInputReader : MonoBehaviour
         attackAction.Disable();
         interactAction.Disable();
         inventoryAction.Disable();
+        aimAction.Disable();
+        reloadAction.Disable();
+        restartAction.Disable();
     }
 
     // Free the memory used by the actions when the player is destroyed.
@@ -119,5 +142,8 @@ public class PlayerInputReader : MonoBehaviour
         attackAction.Dispose();
         interactAction.Dispose();
         inventoryAction.Dispose();
+        aimAction.Dispose();
+        reloadAction.Dispose();
+        restartAction.Dispose();
     }
 }
