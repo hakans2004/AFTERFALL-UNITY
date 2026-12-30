@@ -77,6 +77,10 @@ public class PlayerMelee : MonoBehaviour
     {
         timer += Time.deltaTime;
 
+        // Using 0 stamina costs nothing, but restarts the recovery delay,
+        // so stamina cannot refill in the middle of a swing.
+        stamina.Use(0f);
+
         if (!hasHit && timer >= hitDelay)
         {
             hasHit = true;
