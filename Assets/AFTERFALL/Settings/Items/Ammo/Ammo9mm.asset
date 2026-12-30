@@ -9,12 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 41ead81988684ac4bb9d076a1c2c9c22, type: 3}
+  m_Script: {fileID: 11500000, guid: e2f9c2d9f1925d85b284b4389bab1d19, type: 3}
   m_Name: Ammo9mm
-  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoData
   displayName: 9mm Ammo
   maxStack: 30
-  usable: 0
-  hungerRestore: 0
-  thirstRestore: 0
-  healthRestore: 0

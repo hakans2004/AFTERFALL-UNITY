@@ -2,7 +2,7 @@
 // Folder: Assets/Afterfall/Scripts/UI/
 //
 // Shows the pickup prompt and a simple inventory list (Tab).
-// While the list is open, number keys use the item in that slot.
+// Number keys equip weapons; with the list open they also use other items.
 
 using System.Text;
 using UnityEngine;
@@ -43,14 +43,13 @@ public class InventoryHud : MonoBehaviour
             isOpen = !isOpen;
         }
 
-        if (isOpen)
-        {
-            int slot = input.PressedSlot();   // -1 = no number key pressed
+        int pressed = input.PressedSlot();   // -1 = no number key pressed
 
-            if (slot >= 0)
-            {
-                inventory.Use(slot);
-            }
+        // Open list: any item. Closed: weapons only, so nothing is eaten by accident.
+        if (pressed >= 0 && pressed < inventory.Slots.Count
+            && (isOpen || inventory.Slots[pressed].Item is WeaponData))
+        {
+            inventory.Use(pressed);
         }
 
         promptText.text = interactor.Current != null ? "[E] " + interactor.Current.Prompt : "";
@@ -68,7 +67,10 @@ public class InventoryHud : MonoBehaviour
             if (i < inventory.Slots.Count)
             {
                 PlayerInventory.Slot slot = inventory.Slots[i];
-                list.Append(slot.Item.DisplayName).Append("  x").Append(slot.Count);
+                list.Append(slot.Item.DisplayName);
+
+                if (slot.Item is FirearmData) list.Append("  [").Append(slot.LoadedRounds).Append(']');
+                else if (!(slot.Item is WeaponData)) list.Append("  x").Append(slot.Count);
             }
             else
             {

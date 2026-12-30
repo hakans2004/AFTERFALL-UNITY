@@ -12,23 +12,11 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerInputReader))]
 [RequireComponent(typeof(PlayerStamina))]
 [RequireComponent(typeof(PlayerCrouch))]
+[RequireComponent(typeof(PlayerEquipment))]
 public class PlayerMelee : MonoBehaviour
 {
-    [Header("Damage")]
-    [SerializeField] private float damage = 34f;            // 3 hits kill a 100 health zombie
-
-    [Header("Reach")]
-    [SerializeField] private float range = 1.7f;            // metres
-    [SerializeField] private float hitAngle = 100f;         // total cone in front, degrees
-    [SerializeField] private float hitHeight = 1.0f;        // metres above the feet
+    // Damage, reach and timing now live in each weapon's MeleeWeaponData asset.
     [SerializeField] private LayerMask targetLayers;        // set to "Zombie"
-
-    [Header("Timing (seconds)")]
-    [SerializeField] private float hitDelay = 0.45f;        // match the swing clip
-    [SerializeField] private float swingDuration = 1.2f;
-
-    [Header("Cost")]
-    [SerializeField] private float staminaCost = 15f;
 
     public event Action Attacked;                           // used by PlayerAnimator
     public bool IsAttacking { get; private set; }
@@ -37,6 +25,8 @@ public class PlayerMelee : MonoBehaviour
     private PlayerStamina stamina;
     private PlayerCrouch crouch;
     private PlayerFirearm firearm;
+    private PlayerEquipment equipment;
+    private MeleeWeaponData weapon;       // the one being swung
 
     private float timer;
     private bool hasHit;
@@ -47,6 +37,7 @@ public class PlayerMelee : MonoBehaviour
         stamina = GetComponent<PlayerStamina>();
         crouch = GetComponent<PlayerCrouch>();
         firearm = GetComponent<PlayerFirearm>();
+        equipment = GetComponent<PlayerEquipment>();
     }
 
     private void Update()
@@ -55,9 +46,9 @@ public class PlayerMelee : MonoBehaviour
         {
             UpdateSwing();
         }
-        // While aiming or reloading, the hands are busy with the pistol.
+        // Only with a melee weapon in hand.
         else if (input.AttackPressed && !stamina.IsExhausted
-            && (firearm == null || !firearm.IsBusy))
+            && equipment.Melee != null && !firearm.IsBusy)
         {
             StartSwing();
         }
@@ -69,11 +60,12 @@ public class PlayerMelee : MonoBehaviour
         crouch.TryStand();
         if (crouch.IsCrouching) return;
 
+        weapon = equipment.Melee;
         IsAttacking = true;
         hasHit = false;
         timer = 0f;
 
-        stamina.Use(staminaCost);
+        stamina.Use(weapon.StaminaCost);
         Attacked?.Invoke();
     }
 
@@ -85,28 +77,25 @@ public class PlayerMelee : MonoBehaviour
         // so stamina cannot refill in the middle of a swing.
         stamina.Use(0f);
 
-        if (!hasHit && timer >= hitDelay)
+        if (!hasHit && timer >= weapon.HitDelay)
         {
             hasHit = true;
             ApplyHit();
         }
 
-        if (timer >= swingDuration)
+        if (timer >= weapon.SwingDuration)
         {
             IsAttacking = false;
         }
     }
 
-    [Header("Ragdoll")]
-    [SerializeField] private float hitPush = 40f;     // how hard a kill throws the body
-
     private void ApplyHit()
     {
-        Vector3 origin = transform.position + Vector3.up * hitHeight;
+        Vector3 origin = transform.position + Vector3.up * weapon.HitHeight;
 
         // Every collider on the target layers within reach.
         Collider[] colliders = Physics.OverlapSphere(
-            origin, range, targetLayers, QueryTriggerInteraction.Ignore);
+            origin, weapon.Range, targetLayers, QueryTriggerInteraction.Ignore);
 
         // A HashSet stores each item once, so nobody is damaged twice per swing.
         var damaged = new HashSet<Health>();
@@ -120,13 +109,14 @@ public class PlayerMelee : MonoBehaviour
             Vector3 direction = other.transform.position - transform.position;
             direction.y = 0f;
 
-            if (Vector3.Angle(transform.forward, direction) > hitAngle * 0.5f) continue;
+            if (Vector3.Angle(transform.forward, direction) > weapon.HitAngle * 0.5f) continue;
 
             if (damaged.Add(health))
             {
                 // The point on the target nearest to the swing, pushed away from us.
                 Vector3 hitPoint = other.ClosestPoint(origin);
-                health.TakeDamage(damage, hitPoint, direction.normalized * hitPush);
+                health.TakeDamage(weapon.Damage, hitPoint,
+                    direction.normalized * weapon.HitPush);
             }
         }
     }

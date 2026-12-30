@@ -11,10 +11,13 @@ using UnityEngine;
 public class PlayerInventory : MonoBehaviour
 {
     // One slot = one kind of item and how many of it.
+    // Data that differs between two copies of an item is stored here,
+    // never in the asset, because every copy shares the asset.
     public class Slot
     {
         public ItemData Item;
         public int Count;
+        public int LoadedRounds;      // firearms: rounds in this gun's magazine
     }
 
     [SerializeField, Range(1, 9)] private int capacity = 8;  // number keys 1-9
@@ -26,12 +29,16 @@ public class PlayerInventory : MonoBehaviour
     public int Capacity => capacity;
 
     private Health health;
-    private SurvivalStats survival;
 
     private void Awake()
     {
         health = GetComponent<Health>();
-        survival = GetComponent<SurvivalStats>();
+    }
+
+    // Adds one weapon and returns its slot, or null if the inventory is full.
+    public Slot AddWeapon(WeaponData weapon)
+    {
+        return Add(weapon, 1) == 0 ? slots[slots.Count - 1] : null;
     }
 
     // Returns the amount that did not fit (0 = everything was taken).
@@ -98,12 +105,15 @@ public class PlayerInventory : MonoBehaviour
 
         Slot slot = slots[index];
 
-        // Ammo and similar items are not used up by pressing their number.
-        if (!slot.Item.Usable) return;
+        // Weapons are not used up: they move into the hand.
+        if (slot.Item is WeaponData)
+        {
+            if (TryGetComponent(out PlayerEquipment equipment)) equipment.Equip(slot);
+            return;
+        }
 
-        survival.Eat(slot.Item.HungerRestore);
-        survival.Drink(slot.Item.ThirstRestore);
-        health.Heal(slot.Item.HealthRestore);
+        // Each kind of item decides what "use" means.
+        if (!slot.Item.Use(gameObject)) return;
 
         slot.Count--;
 

@@ -1,7 +1,7 @@
 // PlayerFirearm.cs
 // Folder: Assets/Afterfall/Scripts/Combat/
 //
-// A hitscan pistol: a shot is an instant ray, not a flying bullet.
+// Hitscan firearms: a shot is an instant ray, not a flying bullet.
 // Hold aim, press attack to shoot, press reload to refill the magazine.
 
 using System;
@@ -12,42 +12,29 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerMelee))]
 [RequireComponent(typeof(PlayerNoise))]
 [RequireComponent(typeof(PlayerInventory))]
+[RequireComponent(typeof(PlayerEquipment))]
 [RequireComponent(typeof(CharacterController))]
 public class PlayerFirearm : MonoBehaviour
 {
-    [Header("References")]
+    // Damage, ammo and timing now live in each gun's FirearmData asset.
     [SerializeField] private Camera viewCamera;            // the Main Camera
-    [SerializeField] private ItemData ammoItem;            // the 9mm ammo asset
-    [SerializeField] private GameObject pistolModel;       // optional, shown while aiming
-    [SerializeField] private Transform muzzle;             // optional, where the flash appears
-
-    [Header("Shooting")]
-    [SerializeField] private float damage = 40f;           // 3 hits kill a 100 health zombie
-    [SerializeField] private float range = 60f;            // metres
-    [SerializeField] private float hitPush = 25f;          // how hard a kill throws the body
-    [SerializeField] private float timeBetweenShots = 0.35f;
-    [SerializeField] private float recoilDegrees = 1.5f;
     [SerializeField] private LayerMask hitLayers = ~0;     // the player layer is removed in code
-
-    [Header("Ammo")]
-    [SerializeField, Min(1)] private int magazineSize = 12;
-    [SerializeField, Min(0)] private int startingRounds = 12;
-    [SerializeField] private float reloadTime = 1.8f;      // seconds
-
-    [Header("Noise")]
-    [SerializeField] private float noiseRadius = 40f;      // metres
-    [SerializeField] private float noiseDuration = 0.6f;   // long enough to be noticed
 
     public event Action Fired;                             // for animation and sound later
     public event Action ReloadStarted;
     public event Action TargetHit;                         // used by the HUD hit marker
 
-    public int RoundsInMagazine { get; private set; }
-    public int ReserveRounds => inventory.Count(ammoItem);
+    // The gun in hand, or null.
+    private FirearmData Gun => equipment.Firearm;
+    public bool HasGun => Gun != null;
+
+    // Loaded rounds are stored in the slot, so every gun remembers its own.
+    public int RoundsInMagazine => HasGun ? equipment.EquippedSlot.LoadedRounds : 0;
+    public int ReserveRounds => HasGun ? inventory.Count(Gun.Ammo) : 0;
     public bool IsReloading { get; private set; }
 
     // "enabled" is false after death, which also ends aiming.
-    public bool IsAiming => enabled && input.IsAimHeld && !melee.IsAttacking;
+    public bool IsAiming => enabled && HasGun && input.IsAimHeld && !melee.IsAttacking;
     public bool IsBusy => IsAiming || IsReloading;
 
     private PlayerInputReader input;
@@ -55,6 +42,7 @@ public class PlayerFirearm : MonoBehaviour
     private PlayerMelee melee;
     private PlayerNoise noise;
     private PlayerInventory inventory;
+    private PlayerEquipment equipment;
     private CharacterController controller;
 
     private Light flash;
@@ -70,8 +58,8 @@ public class PlayerFirearm : MonoBehaviour
         noise = GetComponent<PlayerNoise>();
         inventory = GetComponent<PlayerInventory>();
         controller = GetComponent<CharacterController>();
+        equipment = GetComponent<PlayerEquipment>();
 
-        RoundsInMagazine = Mathf.Min(startingRounds, magazineSize);
         CreateFlash();
     }
 
@@ -80,10 +68,7 @@ public class PlayerFirearm : MonoBehaviour
         cooldown -= Time.deltaTime;
         UpdateFlash();
 
-        if (pistolModel != null)
-        {
-            pistolModel.SetActive(IsAiming || IsReloading);
-        }
+        if (!HasGun) return;
 
         if (IsReloading)
         {
@@ -110,16 +95,19 @@ public class PlayerFirearm : MonoBehaviour
         if (flash != null) flash.enabled = false;
     }
 
+    // Called when the player switches weapons.
+    public void CancelReload() => IsReloading = false;
+
     private void Shoot()
     {
-        RoundsInMagazine--;
-        cooldown = timeBetweenShots;
+        equipment.EquippedSlot.LoadedRounds--;
+        cooldown = Gun.TimeBetweenShots;
 
         // Trace first, then kick the camera, so this shot goes where we aimed.
         TraceShot();
 
-        look.AddRecoil(recoilDegrees);
-        noise.MakeNoise(noiseRadius, noiseDuration);
+        look.AddRecoil(Gun.RecoilDegrees);
+        noise.MakeNoise(Gun.NoiseRadius, Gun.NoiseDuration);
 
         flash.enabled = true;
         flashTimer = 0.05f;
@@ -141,9 +129,9 @@ public class PlayerFirearm : MonoBehaviour
         float skip = Mathf.Max(0f, Vector3.Dot(chest - view.position, view.forward));
         Vector3 start = view.position + view.forward * skip;
 
-        Vector3 aimPoint = start + view.forward * range;
+        Vector3 aimPoint = start + view.forward * Gun.Range;
 
-        if (Physics.Raycast(start, view.forward, out RaycastHit seen, range, mask,
+        if (Physics.Raycast(start, view.forward, out RaycastHit seen, Gun.Range, mask,
                 QueryTriggerInteraction.Ignore))
         {
             aimPoint = seen.point;
@@ -164,7 +152,7 @@ public class PlayerFirearm : MonoBehaviour
 
         if (target != null && !target.IsDead)
         {
-            target.TakeDamage(damage, hit.point, direction * hitPush);
+            target.TakeDamage(Gun.Damage, hit.point, direction * Gun.HitPush);
             TargetHit?.Invoke();
         }
     }
@@ -172,7 +160,7 @@ public class PlayerFirearm : MonoBehaviour
     private void StartReload()
     {
         // Nothing to do with a full magazine or no spare ammo.
-        if (RoundsInMagazine >= magazineSize || ReserveRounds <= 0 || melee.IsAttacking) return;
+        if (RoundsInMagazine >= Gun.MagazineSize || ReserveRounds <= 0 || melee.IsAttacking) return;
 
         IsReloading = true;
         reloadTimer = 0f;
@@ -182,10 +170,11 @@ public class PlayerFirearm : MonoBehaviour
     private void UpdateReload()
     {
         reloadTimer += Time.deltaTime;
-        if (reloadTimer < reloadTime) return;
+        if (reloadTimer < Gun.ReloadTime) return;
 
         // Ammo leaves the inventory only when the reload finishes.
-        RoundsInMagazine += inventory.Remove(ammoItem, magazineSize - RoundsInMagazine);
+        equipment.EquippedSlot.LoadedRounds +=
+            inventory.Remove(Gun.Ammo, Gun.MagazineSize - RoundsInMagazine);
         IsReloading = false;
     }
 
@@ -193,12 +182,8 @@ public class PlayerFirearm : MonoBehaviour
     private void CreateFlash()
     {
         var flashObject = new GameObject("Muzzle Flash");
-        flashObject.transform.SetParent(muzzle != null ? muzzle : transform, false);
-
-        if (muzzle == null)
-        {
-            flashObject.transform.localPosition = new Vector3(0.2f, 1.4f, 0.6f);
-        }
+        flashObject.transform.SetParent(transform, false);
+        flashObject.transform.localPosition = new Vector3(0.2f, 1.4f, 0.6f);
 
         flash = flashObject.AddComponent<Light>();
         flash.type = LightType.Point;

@@ -63,6 +63,9 @@ public class FirearmHud : MonoBehaviour
         crosshair.enabled = firearm.IsAiming;
         crosshair.color = hitTimer > 0f ? Color.red : Color.white;
 
+        // No counter without a gun in hand.
+        ammoText.enabled = firearm.HasGun;
+
         ammoText.text = firearm.IsReloading
             ? "RELOADING..."
             : firearm.RoundsInMagazine + " / " + firearm.ReserveRounds;
