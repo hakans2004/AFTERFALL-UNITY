@@ -24,9 +24,18 @@ public class Health : MonoBehaviour
     public Vector3 LastHitPush { get; private set; }
     public float Normalized => currentHealth / maxHealth;   // 0 = dead, 1 = full
 
+    public float MaxHealth => maxHealth;
+
     private void Awake()
     {
         currentHealth = maxHealth;
+    }
+
+    // Used when a zombie type is applied. Also refills the health.
+    public void SetMaxHealth(float value)
+    {
+        maxHealth = value;
+        currentHealth = value;
     }
 
     // For damage without a direction, such as hunger.

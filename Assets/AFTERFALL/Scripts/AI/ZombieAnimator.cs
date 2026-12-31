@@ -46,6 +46,11 @@ public class ZombieAnimator : MonoBehaviour
     {
         float speed = agent.enabled ? agent.velocity.magnitude : 0f;
         animator.SetFloat(SpeedId, speed, 0.1f, Time.deltaTime);
+
+        // Fast types play the run faster. Attacks and hits stay at normal speed,
+        // so their damage timing still matches.
+        bool running = speed > 1.2f && !ai.IsAttacking;
+        animator.speed = running && ai.Type != null ? ai.Type.RunAnimationSpeed : 1f;
     }
 
     // A "trigger" is a one-time signal that the Animator consumes.

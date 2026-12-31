@@ -22,6 +22,9 @@ public class ZombieAI : MonoBehaviour
     [Header("Target")]
     [SerializeField] private Transform player;
 
+    [Header("Type (overrides health, speeds, damage and stagger below)")]
+    [SerializeField] private ZombieType type;
+
     [Header("Senses")]
     [SerializeField] private float viewDistance = 15f;
     [SerializeField] private float viewAngle = 110f;          // total cone, degrees
@@ -41,6 +44,12 @@ public class ZombieAI : MonoBehaviour
     [SerializeField] private float staggerDuration = 0.5f;    // pause after being hit
 
     public event Action Attacked;                             // used by ZombieAnimator
+
+    public ZombieType Type => type;
+    public bool IsAttacking => state == State.Attack;
+
+    // The spawner calls this right after creating a zombie, before Start.
+    public void SetType(ZombieType newType) => type = newType;
 
     [SerializeField] private State state;                     // visible for debugging
 
@@ -64,7 +73,9 @@ public class ZombieAI : MonoBehaviour
 
         // A spawned prefab cannot hold a reference to a scene object,
         // so it looks the player up itself.
-        if (player == null)
+        // Empty, or pointing at a prefab in the Project window instead of the
+        // player in the scene. A prefab's scripts never run, so it cannot be used.
+        if (player == null || !player.gameObject.scene.IsValid())
         {
             player = FindAnyObjectByType<PlayerNoise>().transform;
         }
@@ -77,7 +88,30 @@ public class ZombieAI : MonoBehaviour
         health.Damaged += HandleDamaged;
         health.Died += HandleDeath;
 
+        if (!TryGetComponent(out HeadHitbox _))
+        {
+            gameObject.AddComponent<HeadHitbox>();
+        }
+
         ChangeState(State.Idle);
+    }
+
+    // Start runs after every Awake, so Health is ready to be changed.
+    private void Start()
+    {
+        if (type == null) return;
+
+        health.SetMaxHealth(type.MaxHealth);
+        wanderSpeed = type.WanderSpeed;
+        chaseSpeed = type.ChaseSpeed;
+        attackDamage = type.AttackDamage;
+        staggerDuration = type.StaggerDuration;
+        agent.speed = state == State.Chase ? chaseSpeed : wanderSpeed;
+
+        if (type.UseTint && TryGetComponent(out ZombieHitFeedback feedback))
+        {
+            feedback.SetNormalTint(type.Tint);
+        }
     }
 
     private void OnDestroy()

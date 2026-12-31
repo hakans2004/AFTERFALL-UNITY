@@ -21,6 +21,7 @@ public class ZombieHitFeedback : MonoBehaviour
     private Renderer[] renderers;               // the visible meshes of the model
     private MaterialPropertyBlock tint;         // overrides a value without editing the material
     private Coroutine flashRoutine;
+    private MaterialPropertyBlock normalTint;   // null = the material's own colour
 
     private void Awake()
     {
@@ -40,6 +41,14 @@ public class ZombieHitFeedback : MonoBehaviour
         health.Died -= Flash;
     }
 
+    // Gives this zombie its own colour, kept after every red flash.
+    public void SetNormalTint(Color color)
+    {
+        normalTint = new MaterialPropertyBlock();
+        normalTint.SetColor(BaseColorId, color);
+        SetTint(normalTint);
+    }
+
     private void Flash()
     {
         // A new hit restarts the timer.
@@ -56,7 +65,7 @@ public class ZombieHitFeedback : MonoBehaviour
     {
         SetTint(tint);
         yield return new WaitForSeconds(flashDuration);
-        SetTint(null);                          // null = back to the normal material
+        SetTint(normalTint);                    // back to the normal look
         flashRoutine = null;
     }
 

@@ -15,6 +15,7 @@ public class FirearmHud : MonoBehaviour
     private Image crosshair;
     private Text ammoText;
     private float hitTimer;
+    private bool wasHeadshot;
 
     private void Start()
     {
@@ -47,21 +48,36 @@ public class FirearmHud : MonoBehaviour
         ammoText.alignment = TextAnchor.LowerRight;
 
         firearm.TargetHit += ShowHit;
+        firearm.HeadHit += ShowHeadshot;
     }
 
     private void OnDestroy()
     {
-        if (firearm != null) firearm.TargetHit -= ShowHit;
+        if (firearm == null) return;
+
+        firearm.TargetHit -= ShowHit;
+        firearm.HeadHit -= ShowHeadshot;
     }
 
-    private void ShowHit() => hitTimer = 0.15f;
+    private void ShowHit()
+    {
+        hitTimer = 0.15f;
+        wasHeadshot = false;
+    }
+
+    // Runs right after ShowHit for the same shot.
+    private void ShowHeadshot() => wasHeadshot = true;
 
     private void Update()
     {
         hitTimer -= Time.deltaTime;
 
         crosshair.enabled = firearm.IsAiming;
-        crosshair.color = hitTimer > 0f ? Color.red : Color.white;
+        bool showHit = hitTimer > 0f;
+        crosshair.color = !showHit ? Color.white : wasHeadshot ? Color.yellow : Color.red;
+
+        // A headshot marker is also bigger.
+        crosshair.rectTransform.sizeDelta = Vector2.one * (showHit && wasHeadshot ? 14f : 6f);
 
         // No counter without a gun in hand.
         ammoText.enabled = firearm.HasGun;

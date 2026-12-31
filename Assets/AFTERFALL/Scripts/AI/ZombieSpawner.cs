@@ -10,8 +10,17 @@ using UnityEngine.AI;
 
 public class ZombieSpawner : MonoBehaviour
 {
+    // One kind of zombie and how often it appears compared with the others.
+    [System.Serializable]
+    private class SpawnType
+    {
+        public ZombieType type;
+        [Min(0f)] public float weight = 1f;
+    }
+
     [Header("References")]
     [SerializeField] private ZombieAI zombiePrefab;
+    [SerializeField] private SpawnType[] zombieTypes;
     [SerializeField] private Health playerHealth;
     [SerializeField] private Camera viewCamera;
     [SerializeField] private Transform[] spawnPoints;
@@ -97,9 +106,29 @@ public class ZombieSpawner : MonoBehaviour
 
             Quaternion facing = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             ZombieAI zombie = Instantiate(zombiePrefab, hit.position, facing);
+            ZombieType type = PickType();
+            if (type != null) zombie.SetType(type);
+
             alive.Add(zombie.GetComponent<Health>());
             return;
         }
+    }
+
+    // Weighted random: weights 3 and 1 give about 75% and 25%.
+    private ZombieType PickType()
+    {
+        float total = 0f;
+        foreach (SpawnType entry in zombieTypes) total += entry.weight;
+
+        float roll = Random.value * total;
+
+        foreach (SpawnType entry in zombieTypes)
+        {
+            roll -= entry.weight;
+            if (roll <= 0f && entry.weight > 0f) return entry.type;
+        }
+
+        return null;          // empty list: the prefab's own type is kept
     }
 
     // Says why a point is refused, so problems show up in the Console.

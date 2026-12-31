@@ -759,6 +759,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieSpawner
   zombiePrefab: {fileID: 2201603812169021304, guid: 2791b0afea4079046802adbb5b154da4, type: 3}
+  zombieTypes:
+  - type: {fileID: 11400000, guid: 108602692c3250f99e45526b78f90074, type: 2}
+    weight: 3
+  - type: {fileID: 11400000, guid: d962c7d002265454a4cb341b9bf550b5, type: 2}
+    weight: 1
   playerHealth: {fileID: 1105623943}
   viewCamera: {fileID: 1259470435}
   spawnPoints:

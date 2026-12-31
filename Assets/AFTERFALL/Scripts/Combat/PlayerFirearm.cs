@@ -23,6 +23,7 @@ public class PlayerFirearm : MonoBehaviour
     public event Action Fired;                             // for animation and sound later
     public event Action ReloadStarted;
     public event Action TargetHit;                         // used by the HUD hit marker
+    public event Action HeadHit;                           // a stronger marker
 
     // The gun in hand, or null.
     private FirearmData Gun => equipment.Firearm;
@@ -131,10 +132,24 @@ public class PlayerFirearm : MonoBehaviour
 
         Vector3 aimPoint = start + view.forward * Gun.Range;
 
+        float seenDistance = Gun.Range;
+        Health seenTarget = null;
+
         if (Physics.Raycast(start, view.forward, out RaycastHit seen, Gun.Range, mask,
                 QueryTriggerInteraction.Ignore))
         {
             aimPoint = seen.point;
+            seenDistance = seen.distance;
+            seenTarget = seen.collider.GetComponentInParent<Health>();
+        }
+
+        // Is the crosshair on a head, and can the character reach it?
+        HeadHitbox head = FindHead(new Ray(start, view.forward), seenDistance, seenTarget);
+
+        if (head != null && HasClearShot(chest, head, mask))
+        {
+            HitHead(head, chest);
+            return;
         }
 
         // 2) Fire from the character, so nobody can shoot through a wall
@@ -155,6 +170,63 @@ public class PlayerFirearm : MonoBehaviour
             target.TakeDamage(Gun.Damage, hit.point, direction * Gun.HitPush);
             TargetHit?.Invoke();
         }
+    }
+
+    // The nearest head on the crosshair that nothing else covers.
+    private HeadHitbox FindHead(Ray ray, float seenDistance, Health seenTarget)
+    {
+        HeadHitbox best = null;
+        float bestDistance = float.MaxValue;
+
+        foreach (HeadHitbox head in HeadHitbox.All)
+        {
+            if (!head.IsHitBy(ray, out float distance)) continue;
+
+            // The head sits inside the body capsule, a little behind its surface,
+            // so allow one extra metre for the zombie the ray touched.
+            float limit = head.Health == seenTarget ? seenDistance + 1f : seenDistance;
+
+            if (distance <= Mathf.Min(limit, Gun.Range) && distance < bestDistance)
+            {
+                best = head;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
+    }
+
+    private bool HasClearShot(Vector3 from, HeadHitbox head, int mask)
+    {
+        if (!Physics.Linecast(from, head.Center, out RaycastHit hit, mask,
+                QueryTriggerInteraction.Ignore))
+        {
+            return true;
+        }
+
+        // Hitting the zombie's own body capsule does not count as cover.
+        return hit.collider.GetComponentInParent<Health>() == head.Health;
+    }
+
+    private void HitHead(HeadHitbox head, Vector3 from)
+    {
+        ZombieType type = head.TryGetComponent(out ZombieAI zombie) ? zombie.Type : null;
+
+        float damage = Gun.Damage * 2f;                 // if there is no type
+
+        if (type != null)
+        {
+            // Maximum health as damage always kills.
+            damage = type.HeadshotKills
+                ? head.Health.MaxHealth
+                : Gun.Damage * type.HeadDamageMultiplier;
+        }
+
+        Vector3 direction = (head.Center - from).normalized;
+        head.Health.TakeDamage(damage, head.Center, direction * Gun.HitPush);
+
+        TargetHit?.Invoke();
+        HeadHit?.Invoke();
     }
 
     private void StartReload()
