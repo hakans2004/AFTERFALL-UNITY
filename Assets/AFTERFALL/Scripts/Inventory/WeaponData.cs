@@ -15,6 +15,10 @@ public abstract class WeaponData : ItemData
     [Tooltip("Optional. Replaces the player's clips while held, such as two-handed swings.")]
     [SerializeField] private AnimatorOverrideController animations;
 
+    [Header("Feel")]
+    [SerializeField] private WeaponFeedback feedback = new WeaponFeedback();
+
+    public WeaponFeedback Feedback => feedback;
     public GameObject HandModel => handModel;
     public AnimatorOverrideController Animations => animations;
 

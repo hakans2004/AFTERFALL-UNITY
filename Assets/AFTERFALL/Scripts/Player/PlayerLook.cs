@@ -72,6 +72,13 @@ public class PlayerLook : MonoBehaviour
         cameraTarget.rotation = Quaternion.Euler(pitch, Yaw, 0f);
     }
 
+    // Moves the view a little without input: weapon sway and sideways recoil.
+    public void Nudge(float yawDegrees, float pitchDegrees)
+    {
+        Yaw = Mathf.Repeat(Yaw + yawDegrees, 360f);
+        pitch = Mathf.Clamp(pitch + pitchDegrees, minPitch, maxPitch);
+    }
+
     // Kicks the view upward after a shot. A negative pitch looks up.
     public void AddRecoil(float degrees)
     {

@@ -41,6 +41,7 @@ public class PlayerMovement : MonoBehaviour
     private PlayerCrouch crouch;
     private PlayerMelee melee;
     private PlayerFirearm firearm;
+    private PlayerHurtFeedback hurt;
 
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
@@ -56,6 +57,8 @@ public class PlayerMovement : MonoBehaviour
         melee = GetComponent<PlayerMelee>();
         firearm = GetComponent<PlayerFirearm>();
     }
+
+    private void Start() => hurt = GetComponent<PlayerHurtFeedback>();
 
     private void Update()
     {
@@ -91,6 +94,12 @@ public class PlayerMovement : MonoBehaviour
         if (isAiming)
         {
             speed = Mathf.Min(speed, aimSpeed);
+        }
+
+        // A flinch after being hit.
+        if (hurt != null)
+        {
+            speed *= hurt.SpeedFactor;
         }
 
         // A swing slows the player down, which gives it weight.

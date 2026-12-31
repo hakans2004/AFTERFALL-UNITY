@@ -19,7 +19,11 @@ public class PlayerMelee : MonoBehaviour
     [SerializeField] private LayerMask targetLayers;        // set to "Zombie"
 
     public event Action Attacked;                           // used by PlayerAnimator
+    public event Action<bool> TargetHit;                    // true = it killed
     public bool IsAttacking { get; private set; }
+
+    // The weapon of the current or last swing.
+    public MeleeWeaponData SwungWeapon => weapon;
 
     private PlayerInputReader input;
     private PlayerStamina stamina;
@@ -99,6 +103,8 @@ public class PlayerMelee : MonoBehaviour
 
         // A HashSet stores each item once, so nobody is damaged twice per swing.
         var damaged = new HashSet<Health>();
+        bool hitSomething = false;
+        bool killed = false;
 
         foreach (Collider other in colliders)
         {
@@ -111,13 +117,19 @@ public class PlayerMelee : MonoBehaviour
 
             if (Vector3.Angle(transform.forward, direction) > weapon.HitAngle * 0.5f) continue;
 
-            if (damaged.Add(health))
+            if (!health.IsDead && damaged.Add(health))
             {
                 // The point on the target nearest to the swing, pushed away from us.
                 Vector3 hitPoint = other.ClosestPoint(origin);
                 health.TakeDamage(weapon.Damage, hitPoint,
                     direction.normalized * weapon.HitPush);
+
+                hitSomething = true;
+                killed |= health.IsDead;
             }
         }
+
+        // Once per swing, however many were hit.
+        if (hitSomething) TargetHit?.Invoke(killed);
     }
 }

@@ -22,7 +22,7 @@ public class PlayerFirearm : MonoBehaviour
 
     public event Action Fired;                             // for animation and sound later
     public event Action ReloadStarted;
-    public event Action TargetHit;                         // used by the HUD hit marker
+    public event Action<bool> TargetHit;                   // true = it killed
     public event Action HeadHit;                           // a stronger marker
 
     // The gun in hand, or null.
@@ -37,6 +37,12 @@ public class PlayerFirearm : MonoBehaviour
     // "enabled" is false after death, which also ends aiming.
     public bool IsAiming => enabled && HasGun && input.IsAimHeld && !melee.IsAttacking;
     public bool IsBusy => IsAiming || IsReloading;
+
+    // Size of the cone a shot can land in, in degrees. The crosshair draws it.
+    public float Spread { get; private set; }
+
+    private PlayerStamina stamina;
+    private PlayerCrouch crouch;
 
     private PlayerInputReader input;
     private PlayerLook look;
@@ -60,6 +66,8 @@ public class PlayerFirearm : MonoBehaviour
         inventory = GetComponent<PlayerInventory>();
         controller = GetComponent<CharacterController>();
         equipment = GetComponent<PlayerEquipment>();
+        stamina = GetComponent<PlayerStamina>();
+        crouch = GetComponent<PlayerCrouch>();
 
         CreateFlash();
     }
@@ -70,6 +78,8 @@ public class PlayerFirearm : MonoBehaviour
         UpdateFlash();
 
         if (!HasGun) return;
+
+        UpdateAccuracy();
 
         if (IsReloading)
         {
@@ -89,11 +99,53 @@ public class PlayerFirearm : MonoBehaviour
         }
     }
 
+    // Aim steadies while you stand still and falls apart when you move.
+    private void UpdateAccuracy()
+    {
+        // Every new aim starts wide.
+        if (!IsAiming)
+        {
+            Spread = Gun.MaxSpread;
+            return;
+        }
+
+        Vector3 velocity = controller.velocity;
+        velocity.y = 0f;
+        float moving = Mathf.Clamp01(velocity.magnitude / 1.3f);      // 0 still, 1 walking
+
+        // The best spread possible in the current situation.
+        float best = Gun.MinSpread + Gun.MoveSpread * moving;
+        if (crouch.IsCrouching) best *= 0.7f;
+        if (stamina.IsExhausted) best += 1.5f;
+
+        // It opens quickly and steadies slowly.
+        float speed = (Gun.MaxSpread - Gun.MinSpread) / Mathf.Max(0.1f, Gun.SettleTime);
+        if (best > Spread) speed *= 4f;
+
+        Spread = Mathf.MoveTowards(Spread, best, speed * Time.deltaTime);
+
+        // Sway: the view drifts on its own and you have to correct it.
+        // Perlin noise gives smooth random values from 0 to 1.
+        float unsteady = Mathf.InverseLerp(Gun.MinSpread, Gun.MaxSpread, Spread);
+        float amount = Gun.Sway * Mathf.Lerp(0.5f, 1.5f, unsteady);
+        if (stamina.IsExhausted) amount *= 2f;
+
+        float yaw = Mathf.PerlinNoise(Time.time * 0.7f, 0.2f) - 0.5f;
+        float pitch = Mathf.PerlinNoise(0.8f, Time.time * 0.9f) - 0.5f;
+        look.Nudge(yaw * 2f * amount * Time.deltaTime, pitch * 2f * amount * Time.deltaTime);
+    }
+
     // Switch things off cleanly when the player dies.
     private void OnDisable()
     {
         IsReloading = false;
         if (flash != null) flash.enabled = false;
+    }
+
+    // Being hit throws the aim off completely.
+    public void Disrupt()
+    {
+        if (HasGun) Spread = Gun.MaxSpread;
     }
 
     // Called when the player switches weapons.
@@ -108,6 +160,8 @@ public class PlayerFirearm : MonoBehaviour
         TraceShot();
 
         look.AddRecoil(Gun.RecoilDegrees);
+        look.Nudge(UnityEngine.Random.Range(-0.5f, 0.5f) * Gun.RecoilDegrees, 0f);
+        Spread = Mathf.Min(Gun.MaxSpread, Spread + Gun.ShotSpread);
         noise.MakeNoise(Gun.NoiseRadius, Gun.NoiseDuration);
 
         flash.enabled = true;
@@ -128,14 +182,18 @@ public class PlayerFirearm : MonoBehaviour
         //    so things between the camera and the player are ignored.
         Transform view = viewCamera.transform;
         float skip = Mathf.Max(0f, Vector3.Dot(chest - view.position, view.forward));
-        Vector3 start = view.position + view.forward * skip;
+        // A random direction inside the spread cone.
+        Vector2 offset = UnityEngine.Random.insideUnitCircle * Mathf.Tan(Spread * Mathf.Deg2Rad);
+        Vector3 aim = (view.forward + view.right * offset.x + view.up * offset.y).normalized;
 
-        Vector3 aimPoint = start + view.forward * Gun.Range;
+        Vector3 start = view.position + aim * skip;
+
+        Vector3 aimPoint = start + aim * Gun.Range;
 
         float seenDistance = Gun.Range;
         Health seenTarget = null;
 
-        if (Physics.Raycast(start, view.forward, out RaycastHit seen, Gun.Range, mask,
+        if (Physics.Raycast(start, aim, out RaycastHit seen, Gun.Range, mask,
                 QueryTriggerInteraction.Ignore))
         {
             aimPoint = seen.point;
@@ -144,7 +202,7 @@ public class PlayerFirearm : MonoBehaviour
         }
 
         // Is the crosshair on a head, and can the character reach it?
-        HeadHitbox head = FindHead(new Ray(start, view.forward), seenDistance, seenTarget);
+        HeadHitbox head = FindHead(new Ray(start, aim), seenDistance, seenTarget);
 
         if (head != null && HasClearShot(chest, head, mask))
         {
@@ -168,7 +226,7 @@ public class PlayerFirearm : MonoBehaviour
         if (target != null && !target.IsDead)
         {
             target.TakeDamage(Gun.Damage, hit.point, direction * Gun.HitPush);
-            TargetHit?.Invoke();
+            TargetHit?.Invoke(target.IsDead);
         }
     }
 
@@ -225,7 +283,7 @@ public class PlayerFirearm : MonoBehaviour
         Vector3 direction = (head.Center - from).normalized;
         head.Health.TakeDamage(damage, head.Center, direction * Gun.HitPush);
 
-        TargetHit?.Invoke();
+        TargetHit?.Invoke(head.Health.IsDead);
         HeadHit?.Invoke();
     }
 

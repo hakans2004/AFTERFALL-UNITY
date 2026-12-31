@@ -16,11 +16,23 @@ MonoBehaviour:
   maxStack: 1
   handModel: {fileID: 4133461939761955951, guid: c5b79508f2965d8fbc1d874072ad8288, type: 3}
   animations: {fileID: 0}
+  feedback:
+    fireShake: 2.5
+    hitShake: 0.5
+    shakeTime: 0.3
+    hitStop: 0.03
+    killStop: 0.03
   damage: 100
   range: 120
   timeBetweenShots: 1.2
   recoilDegrees: 4
   hitPush: 45
+  minSpread: 0.15
+  maxSpread: 7
+  settleTime: 2
+  moveSpread: 5
+  shotSpread: 6
+  sway: 1.2
   ammo: {fileID: 11400000, guid: bfbc88a64aeb56e396d98408f338e68b, type: 2}
   magazineSize: 5
   reloadTime: 3

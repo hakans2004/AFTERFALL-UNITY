@@ -16,6 +16,12 @@ MonoBehaviour:
   maxStack: 1
   handModel: {fileID: 4133461939761955951, guid: 8f2703f8104ee9d4c94bcd775f339275, type: 3}
   animations: {fileID: 0}
+  feedback:
+    fireShake: 0
+    hitShake: 1.2
+    shakeTime: 0.2
+    hitStop: 0.02
+    killStop: 0.04
   damage: 34
   hitPush: 40
   range: 1.7

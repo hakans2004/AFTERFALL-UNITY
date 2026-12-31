@@ -15,6 +15,14 @@ public class FirearmData : WeaponData
     [SerializeField] private float recoilDegrees = 1.5f;
     [SerializeField] private float hitPush = 25f;
 
+    [Header("Accuracy (degrees from the centre, lower is better)")]
+    [SerializeField] private float minSpread = 0.4f;       // fully steadied
+    [SerializeField] private float maxSpread = 5f;         // just raised
+    [SerializeField] private float settleTime = 1.3f;      // seconds to steady
+    [SerializeField] private float moveSpread = 3f;        // added while walking
+    [SerializeField] private float shotSpread = 2.5f;      // added by each shot
+    [SerializeField] private float sway = 0.8f;            // drift, degrees per second
+
     [Header("Ammo")]
     [SerializeField] private AmmoData ammo;
     [SerializeField, Min(1)] private int magazineSize = 12;
@@ -29,6 +37,12 @@ public class FirearmData : WeaponData
     public float TimeBetweenShots => timeBetweenShots;
     public float RecoilDegrees => recoilDegrees;
     public float HitPush => hitPush;
+    public float MinSpread => minSpread;
+    public float MaxSpread => maxSpread;
+    public float SettleTime => settleTime;
+    public float MoveSpread => moveSpread;
+    public float ShotSpread => shotSpread;
+    public float Sway => sway;
     public AmmoData Ammo => ammo;
     public int MagazineSize => magazineSize;
     public float ReloadTime => reloadTime;

@@ -88,7 +88,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieAI
   player: {fileID: 0}
-  type: {fileID: 11400000, guid: d962c7d002265454a4cb341b9bf550b5, type: 2}
+  type: {fileID: 11400000, guid: 108602692c3250f99e45526b78f90074, type: 2}
   viewDistance: 15
   viewAngle: 110
   eyeHeight: 1.6

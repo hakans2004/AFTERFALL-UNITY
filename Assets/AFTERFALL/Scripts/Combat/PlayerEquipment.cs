@@ -38,6 +38,22 @@ public class PlayerEquipment : MonoBehaviour
         firearm = GetComponent<PlayerFirearm>();
         normalAnimations = animator.runtimeAnimatorController;
 
+        if (!TryGetComponent(out CombatFeedback _))
+        {
+            gameObject.AddComponent<CombatFeedback>();
+        }
+
+        // After CombatFeedback, which it uses.
+        if (!TryGetComponent(out PlayerHurtFeedback _))
+        {
+            gameObject.AddComponent<PlayerHurtFeedback>();
+        }
+
+        if (!TryGetComponent(out BloodEffects _))
+        {
+            gameObject.AddComponent<BloodEffects>();
+        }
+
         if (hand == null && animator.isHuman)
         {
             hand = animator.GetBoneTransform(HumanBodyBones.RightHand);

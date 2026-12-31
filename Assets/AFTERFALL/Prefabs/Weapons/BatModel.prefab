@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4631583963743534536}
   - component: {fileID: 3877528709060779587}
   m_Layer: 0
-  m_Name: Bat
+  m_Name: BatModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

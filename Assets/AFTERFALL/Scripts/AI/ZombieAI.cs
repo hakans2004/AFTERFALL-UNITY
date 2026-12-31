@@ -93,6 +93,11 @@ public class ZombieAI : MonoBehaviour
             gameObject.AddComponent<HeadHitbox>();
         }
 
+        if (!TryGetComponent(out BloodEffects _))
+        {
+            gameObject.AddComponent<BloodEffects>();
+        }
+
         ChangeState(State.Idle);
     }
 
