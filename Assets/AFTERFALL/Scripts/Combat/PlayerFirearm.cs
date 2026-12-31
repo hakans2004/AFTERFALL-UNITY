@@ -159,8 +159,8 @@ public class PlayerFirearm : MonoBehaviour
         // Trace first, then kick the camera, so this shot goes where we aimed.
         TraceShot();
 
-        look.AddRecoil(Gun.RecoilDegrees);
-        look.Nudge(UnityEngine.Random.Range(-0.5f, 0.5f) * Gun.RecoilDegrees, 0f);
+        float side = UnityEngine.Random.Range(-0.5f, 0.5f) * Gun.RecoilDegrees;
+        look.AddRecoil(Gun.RecoilDegrees, side);
         Spread = Mathf.Min(Gun.MaxSpread, Spread + Gun.ShotSpread);
         noise.MakeNoise(Gun.NoiseRadius, Gun.NoiseDuration);
 

@@ -27,6 +27,14 @@ public class PlayerLook : MonoBehaviour
     [Header("Aiming")]
     [SerializeField] private float aimSensitivity = 0.6f;     // 1 = same as normal
 
+    [Header("Recoil")]
+    [SerializeField, Range(0f, 1f)] private float recoilReturn = 0.9f;  // share of the kick undone
+    [SerializeField] private float recoilReturnSpeed = 3f;              // higher = faster
+
+    // How far the view still has to travel back, in degrees.
+    private float pitchToReturn;
+    private float yawToReturn;
+
     private PlayerFirearm firearm;
     private PlayerInputReader input;
     private float pitch;                                      // up / down angle
@@ -65,8 +73,20 @@ public class PlayerLook : MonoBehaviour
             look *= aimSensitivity;
         }
 
-        Yaw = Mathf.Repeat(Yaw + look.x, 360f);
-        pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
+        // If you pull the aim down yourself, less is left to return.
+        // Without this the view would end up below where you started.
+        pitchToReturn = Mathf.Max(0f, pitchToReturn - Mathf.Max(0f, -look.y));
+
+        // Move a part of the remaining way each frame: quick at first, then
+        // gentle. Exp makes it behave the same at any frame rate.
+        float share = 1f - Mathf.Exp(-recoilReturnSpeed * Time.deltaTime);
+        float pitchStep = pitchToReturn * share;
+        float yawStep = yawToReturn * share;
+        pitchToReturn -= pitchStep;
+        yawToReturn -= yawStep;
+
+        Yaw = Mathf.Repeat(Yaw + look.x - yawStep, 360f);
+        pitch = Mathf.Clamp(pitch - look.y + pitchStep, minPitch, maxPitch);
 
         // ".rotation" is in world space, so the body turning does not affect it.
         cameraTarget.rotation = Quaternion.Euler(pitch, Yaw, 0f);
@@ -79,9 +99,14 @@ public class PlayerLook : MonoBehaviour
         pitch = Mathf.Clamp(pitch + pitchDegrees, minPitch, maxPitch);
     }
 
-    // Kicks the view upward after a shot. A negative pitch looks up.
-    public void AddRecoil(float degrees)
+    // Kicks the view up (and a little sideways) after a shot, then Update
+    // brings it back slowly. A negative pitch looks up.
+    public void AddRecoil(float upDegrees, float sideDegrees)
     {
-        pitch = Mathf.Clamp(pitch - degrees, minPitch, maxPitch);
+        pitch = Mathf.Clamp(pitch - upDegrees, minPitch, maxPitch);
+        Yaw = Mathf.Repeat(Yaw + sideDegrees, 360f);
+
+        pitchToReturn += upDegrees * recoilReturn;
+        yawToReturn += sideDegrees * recoilReturn;
     }
 }
