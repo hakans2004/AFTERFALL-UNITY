@@ -24,8 +24,8 @@ MonoBehaviour:
     killStop: 0.02
   damage: 40
   range: 60
-  timeBetweenShots: 0.35
-  recoilDegrees: 1.5
+  timeBetweenShots: 0.5
+  recoilDegrees: 5
   hitPush: 25
   minSpread: 0.4
   maxSpread: 5

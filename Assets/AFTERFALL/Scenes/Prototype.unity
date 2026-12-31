@@ -1788,6 +1788,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 6684287743786628035, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
+      propertyPath: recoilReturn
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6684287743786628035, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
+      propertyPath: recoilReturnSpeed
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 8402317800481682399, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
       propertyPath: viewCamera
       value: 

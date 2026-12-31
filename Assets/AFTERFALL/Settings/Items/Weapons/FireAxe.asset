@@ -22,7 +22,7 @@ MonoBehaviour:
     shakeTime: 0.25
     hitStop: 0.02
     killStop: 0.05
-  damage: 70
+  damage: 60
   hitPush: 60
   range: 2
   hitAngle: 90

@@ -22,10 +22,10 @@ MonoBehaviour:
     shakeTime: 0.3
     hitStop: 0.03
     killStop: 0.03
-  damage: 100
+  damage: 75
   range: 120
   timeBetweenShots: 1.2
-  recoilDegrees: 4
+  recoilDegrees: 8
   hitPush: 45
   minSpread: 0.15
   maxSpread: 7
