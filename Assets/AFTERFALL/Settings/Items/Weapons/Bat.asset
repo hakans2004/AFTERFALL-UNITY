@@ -27,6 +27,6 @@ MonoBehaviour:
   range: 1.7
   hitAngle: 100
   hitHeight: 1
-  hitDelay: 1
-  swingDuration: 2.3
+  hitDelay: 0.65
+  swingDuration: 1.55
   staminaCost: 15

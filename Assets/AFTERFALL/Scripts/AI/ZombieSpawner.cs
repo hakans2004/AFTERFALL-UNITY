@@ -105,8 +105,11 @@ public class ZombieSpawner : MonoBehaviour
             }
 
             Quaternion facing = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-            ZombieAI zombie = Instantiate(zombiePrefab, hit.position, facing);
+            // The type is chosen first, because it decides which prefab to use.
             ZombieType type = PickType();
+            ZombieAI wanted = type != null && type.Prefab != null ? type.Prefab : zombiePrefab;
+
+            ZombieAI zombie = Instantiate(wanted, hit.position, facing);
             if (type != null) zombie.SetType(type);
 
             alive.Add(zombie.GetComponent<Health>());

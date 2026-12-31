@@ -2,8 +2,8 @@
 // Folder: Assets/Afterfall/Scripts/UI/
 //
 // The crosshair, hit marker and ammo counter, built in code.
-// The four lines sit on the edge of the spread cone: the wider they are,
-// the less accurate the shot. They turn solid when the aim has steadied.
+// The circle shows the spread cone: the bigger it is, the less accurate
+// the shot. It turns solid when the aim has steadied.
 
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,17 +14,19 @@ public class FirearmHud : MonoBehaviour
     [SerializeField] private PlayerFirearm firearm;
 
     [Header("Crosshair (pixels on a 1080p screen)")]
-    [SerializeField] private float lineLength = 10f;
+    [SerializeField] private float circleScale = 1.3f;      // 1 = exactly the spread cone
+    [SerializeField] private float minRadius = 10f;
     [SerializeField] private float lineWidth = 2f;
     [SerializeField, Range(0f, 1f)] private float unsteadyOpacity = 0.4f;
     [SerializeField] private float steadySpread = 0.8f;     // degrees; solid below this
 
     private const float ScreenHeight = 1080f;
 
-    // Up, right, down, left.
-    private static readonly Vector2[] Sides = { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
+    // The circle is drawn as many short straight bars, so its line keeps
+    // the same thickness at every size.
+    private const int Segments = 48;
 
-    private readonly Image[] lines = new Image[4];
+    private readonly Image[] ring = new Image[Segments];
     private readonly Image[] marks = new Image[4];
     private Image dot;
     private Text ammoText;
@@ -50,16 +52,20 @@ public class FirearmHud : MonoBehaviour
 
         for (int i = 0; i < 4; i++)
         {
-            // Up and down lines are tall; left and right lines are wide.
-            Vector2 size = i % 2 == 0
-                ? new Vector2(lineWidth, lineLength)
-                : new Vector2(lineLength, lineWidth);
-
-            lines[i] = CreateBar(canvasObject.transform, "Line", size);
-
             // The hit marker is an X: four short diagonal bars.
             marks[i] = CreateBar(canvasObject.transform, "Hit Mark", new Vector2(3f, 12f));
             marks[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, i % 2 == 0 ? -45f : 45f);
+        }
+
+        for (int i = 0; i < Segments; i++)
+        {
+            ring[i] = CreateBar(canvasObject.transform, "Ring", new Vector2(lineWidth, lineWidth));
+
+            // Turn each bar to lie along the circle.
+            ring[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 360f / Segments);
+
+            // A shadow on every small bar would blur the ring.
+            ring[i].GetComponent<Shadow>().enabled = false;
         }
 
         CreateAmmoText(canvasObject.transform);
@@ -118,11 +124,20 @@ public class FirearmHud : MonoBehaviour
         dot.enabled = aiming;
         dot.color = color;
 
-        for (int i = 0; i < 4; i++)
+        float radius = Mathf.Max(minRadius, gap * circleScale);
+
+        // Length of one bar = the circumference shared between all bars.
+        float length = 2f * Mathf.PI * radius / Segments;
+
+        for (int i = 0; i < Segments; i++)
         {
-            lines[i].enabled = aiming;
-            lines[i].color = color;
-            lines[i].rectTransform.anchoredPosition = Sides[i] * (gap + lineLength * 0.5f);
+            float angle = i * Mathf.PI * 2f / Segments;
+
+            ring[i].enabled = aiming;
+            ring[i].color = color;
+            ring[i].rectTransform.sizeDelta = new Vector2(lineWidth, length);
+            ring[i].rectTransform.anchoredPosition =
+                new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
         }
     }
 

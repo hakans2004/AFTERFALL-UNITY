@@ -10,6 +10,8 @@ using UnityEngine;
 public class ZombieType : ScriptableObject
 {
     [Header("Body")]
+    [Tooltip("This type's own model. Empty = the spawner's Zombie Prefab.")]
+    [SerializeField] private ZombieAI prefab;
     [SerializeField] private float maxHealth = 100f;
 
     [Header("Headshots")]
@@ -29,6 +31,7 @@ public class ZombieType : ScriptableObject
     [SerializeField] private bool useTint;
     [SerializeField] private Color tint = Color.white;
 
+    public ZombieAI Prefab => prefab;
     public float MaxHealth => maxHealth;
     public bool HeadshotKills => headshotKills;
     public float HeadDamageMultiplier => headDamageMultiplier;
