@@ -20,7 +20,11 @@ public class PlayerFirearm : MonoBehaviour
     [SerializeField] private Camera viewCamera;            // the Main Camera
     [SerializeField] private LayerMask hitLayers = ~0;     // the player layer is removed in code
 
-    public event Action Fired;                             // for animation and sound later
+    [Tooltip("Seconds before an empty gun can click again.")]
+    [SerializeField] private float emptyClickDelay = 0.8f;
+
+    public event Action Fired;                             // for animation and sound
+    public event Action DryFired;                          // trigger pulled on an empty gun
     public event Action ReloadStarted;
     public event Action<bool> TargetHit;                   // true = it killed
     public event Action HeadHit;                           // a stronger marker
@@ -33,6 +37,11 @@ public class PlayerFirearm : MonoBehaviour
     public int RoundsInMagazine => HasGun ? equipment.EquippedSlot.LoadedRounds : 0;
     public int ReserveRounds => HasGun ? inventory.Count(Gun.Ammo) : 0;
     public bool IsReloading { get; private set; }
+
+    // How far the reload is: 0 = just started, 1 = finished.
+    // The sounds use it to stay in step with the reload.
+    public float ReloadProgress =>
+        HasGun && Gun.ReloadTime > 0f ? reloadTimer / Gun.ReloadTime : 1f;
 
     // "enabled" is false after death, which also ends aiming.
     public bool IsAiming => enabled && HasGun && input.IsAimHeld && !melee.IsAttacking;
@@ -69,6 +78,12 @@ public class PlayerFirearm : MonoBehaviour
         stamina = GetComponent<PlayerStamina>();
         crouch = GetComponent<PlayerCrouch>();
 
+        // Plays the gun sounds. Added here, so there is nothing to set up.
+        if (!TryGetComponent(out PlayerFirearmAudio _))
+        {
+            gameObject.AddComponent<PlayerFirearmAudio>();
+        }
+
         CreateFlash();
     }
 
@@ -93,9 +108,20 @@ public class PlayerFirearm : MonoBehaviour
         }
         else if (IsAiming && input.AttackPressed && cooldown <= 0f)
         {
-            // With an empty magazine, the trigger starts a reload instead.
-            if (RoundsInMagazine > 0) Shoot();
-            else StartReload();
+            if (RoundsInMagazine > 0)
+            {
+                Shoot();
+            }
+            else
+            {
+                // An empty gun clicks, then reloads if there is spare ammo.
+                DryFired?.Invoke();
+
+                // Uses the same timer as shooting, so presses during
+                // the delay are ignored and the click cannot be spammed.
+                cooldown = emptyClickDelay;
+                StartReload();
+            }
         }
     }
 

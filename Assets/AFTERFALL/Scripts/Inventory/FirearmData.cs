@@ -3,7 +3,20 @@
 //
 // The numbers that make one gun different from another.
 
+using System;
 using UnityEngine;
+
+// One piece of a reload (magazine out, magazine in...) and when it is heard.
+// [Serializable] lets Unity show it in the Inspector.
+[Serializable]
+public class ReloadSound
+{
+    public AudioClip clip;
+
+    // A share of the reload, not seconds: 0.5 = halfway through. This way the
+    // sounds still fit when you change Reload Time.
+    [Range(0f, 0.95f)] public float time;
+}
 
 [CreateAssetMenu(fileName = "NewFirearm", menuName = "Afterfall/Items/Firearm")]
 public class FirearmData : WeaponData
@@ -31,6 +44,29 @@ public class FirearmData : WeaponData
     [Header("Noise")]
     [SerializeField] private float noiseRadius = 40f;        // metres
     [SerializeField] private float noiseDuration = 0.6f;
+
+    [Header("Sounds (with several clips, a random one plays)")]
+    [SerializeField] private AudioClip[] fireSounds;
+    [SerializeField] private AudioClip[] emptySounds;
+    [SerializeField, Range(0f, 1f)] private float fireVolume = 0.8f;
+    [SerializeField, Range(0f, 1f)] private float handlingVolume = 0.7f;   // click and reload
+
+    // Keep these in time order, earliest first.
+    [SerializeField]
+    private ReloadSound[] reloadSounds =
+    {
+        new ReloadSound { time = 0.02f },     // slide lock
+        new ReloadSound { time = 0.18f },     // magazine out
+        new ReloadSound { time = 0.40f },     // new magazine drawn
+        new ReloadSound { time = 0.62f },     // magazine in
+        new ReloadSound { time = 0.82f },     // slide released
+    };
+
+    public AudioClip[] FireSounds => fireSounds;
+    public AudioClip[] EmptySounds => emptySounds;
+    public float FireVolume => fireVolume;
+    public float HandlingVolume => handlingVolume;
+    public ReloadSound[] ReloadSounds => reloadSounds;
 
     public float Damage => damage;
     public float Range => range;
