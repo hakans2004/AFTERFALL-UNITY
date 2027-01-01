@@ -1788,6 +1788,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 6491210586487999661, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
+      propertyPath: standReloadClip
+      value: 
+      objectReference: {fileID: -6405381333948401015, guid: 3da50948caa8b844e91fabc349ddf885, type: 3}
+    - target: {fileID: 6491210586487999661, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
+      propertyPath: crouchReloadClip
+      value: 
+      objectReference: {fileID: -8843429489077057547, guid: 3b0a8bf096df10745b7675f17d97bcbd, type: 3}
     - target: {fileID: 6684287743786628035, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
       propertyPath: recoilReturn
       value: 0.8
