@@ -23,6 +23,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float attackMoveSpeed = 0.9f;    // while swinging
     [SerializeField] private float aimSpeed = 1.3f;           // while aiming the pistol
 
+    [Tooltip("Extra speed when moving diagonally while standing. 1 = none, 1.2 = 20% faster.")]
+    [SerializeField] private float diagonalBoost = 1.2f;
+
     [Header("Stamina")]
     [SerializeField] private float sprintCostPerSecond = 20f;
 
@@ -90,11 +93,19 @@ public class PlayerMovement : MonoBehaviour
             stamina.Use(sprintCostPerSecond * Time.deltaTime);
         }
 
+        // Diagonal movement looks slower than it is, so give it a little extra.
+        // |x * y| * 2 is 0 when moving straight and 1 at a full 45 degree diagonal.
+        // It is applied after the aim limit below, so aiming diagonally gets it too.
+        float diagonalAmount = Mathf.Clamp01(Mathf.Abs(moveInput.x * moveInput.y) * 2f);
+        float boost = crouch.IsCrouching ? 1f : Mathf.Lerp(1f, diagonalBoost, diagonalAmount);
+
         // Aiming is slow and careful.
         if (isAiming)
         {
             speed = Mathf.Min(speed, aimSpeed);
         }
+
+        speed *= boost;
 
         // A flinch after being hit.
         if (hurt != null)
