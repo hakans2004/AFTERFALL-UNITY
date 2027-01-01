@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4b1e03e46f0503788c9399f525062a2, type: 3}
   m_Name: NormalZombie
   m_EditorClassIdentifier: Assembly-CSharp::ZombieType
+  prefab: {fileID: 0}
   maxHealth: 100
   headshotKills: 1
   headDamageMultiplier: 2
@@ -20,5 +21,7 @@ MonoBehaviour:
   runAnimationSpeed: 1
   attackDamage: 15
   staggerDuration: 1.4
+  sounds: {fileID: 11400000, guid: 8861e7ed82a363b489f6207d31573060, type: 2}
+  voicePitch: 1
   useTint: 0
   tint: {r: 1, g: 1, b: 1, a: 1}

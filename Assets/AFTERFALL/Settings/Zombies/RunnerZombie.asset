@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4b1e03e46f0503788c9399f525062a2, type: 3}
   m_Name: RunnerZombie
   m_EditorClassIdentifier: Assembly-CSharp::ZombieType
+  prefab: {fileID: 0}
   maxHealth: 60
   headshotKills: 1
   headDamageMultiplier: 2
@@ -20,5 +21,7 @@ MonoBehaviour:
   runAnimationSpeed: 1.5
   attackDamage: 10
   staggerDuration: 0.7
+  sounds: {fileID: 11400000, guid: 8861e7ed82a363b489f6207d31573060, type: 2}
+  voicePitch: 1.15
   useTint: 1
   tint: {r: 1, g: 0.75, b: 0.45, a: 1}

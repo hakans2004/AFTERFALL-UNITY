@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f24bfa87a404d4ab8464b0c05f2798, type: 3}
+  m_Name: ZombieSounds
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieSounds
+  idle:
+  - {fileID: 8300000, guid: ebb96c703224744479e6294bd49515d9, type: 3}
+  - {fileID: 8300000, guid: f1ff3e33006a291449618f6fc613e928, type: 3}
+  - {fileID: 8300000, guid: b771cd0787c16e64e8e8ba11c3c83734, type: 3}
+  - {fileID: 8300000, guid: 168c9a5ac7025814ea9c89e5098a3cad, type: 3}
+  - {fileID: 8300000, guid: ceb2474913e8b5e40b17213af473d784, type: 3}
+  alert:
+  - {fileID: 8300000, guid: bc2baab908f1b004691a6ecf7044f61c, type: 3}
+  - {fileID: 8300000, guid: 12e7285fa38aaf943a0ed8c7f3c684eb, type: 3}
+  attack:
+  - {fileID: 8300000, guid: 9d87600cf35aea246969041534b2166a, type: 3}
+  - {fileID: 8300000, guid: 42de2b09edbee4742a640ab25d4aad95, type: 3}
+  - {fileID: 8300000, guid: 602ffd0c9cfcdb54c92e67cbcfa5dbb6, type: 3}
+  hurt:
+  - {fileID: 8300000, guid: d070458f5e3f97d4e9bed2bd46439f98, type: 3}
+  - {fileID: 8300000, guid: ab3f42925e1855149934c5a0ab126db3, type: 3}
+  death:
+  - {fileID: 8300000, guid: 9df77b70cadc8384ca073a95aebc666f, type: 3}
+  headshotDeath:
+  - {fileID: 8300000, guid: 1d92c5ac0e056b045b4461b147f95be5, type: 3}
+  chaseLoop: {fileID: 8300000, guid: e1e7f406c66d0c34f94726e83f3b5cbd, type: 3}
+  voiceVolume: 0.9
+  chaseVolume: 0.4
+  minIdleGap: 4
+  maxIdleGap: 10
+  fullVolumeDistance: 2
+  silentDistance: 25

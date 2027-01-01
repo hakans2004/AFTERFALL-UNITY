@@ -43,10 +43,12 @@ public class ZombieAI : MonoBehaviour
     [SerializeField] private float attackDuration = 1.8f;     // time until the next attack
     [SerializeField] private float staggerDuration = 0.5f;    // pause after being hit
 
-    public event Action Attacked;                             // used by ZombieAnimator
+    public event Action Attacked;                             // used by ZombieAnimator and ZombieVoice
+    public event Action Alerted;                              // just noticed the player
 
     public ZombieType Type => type;
     public bool IsAttacking => state == State.Attack;
+    public bool IsChasing => state == State.Chase || state == State.Attack;
 
     // The spawner calls this right after creating a zombie, before Start.
     public void SetType(ZombieType newType) => type = newType;
@@ -96,6 +98,13 @@ public class ZombieAI : MonoBehaviour
         if (!TryGetComponent(out BloodEffects _))
         {
             gameObject.AddComponent<BloodEffects>();
+        }
+
+        // Added after our own Damaged and Died listeners, so a hurt or death
+        // sound replaces the alert that the same hit may have started.
+        if (!TryGetComponent(out ZombieVoice _))
+        {
+            gameObject.AddComponent<ZombieVoice>();
         }
 
         ChangeState(State.Idle);
@@ -156,6 +165,10 @@ public class ZombieAI : MonoBehaviour
 
     private void ChangeState(State newState)
     {
+        // Chase coming from a calm state means the player was just noticed.
+        bool noticed = newState == State.Chase &&
+            (state == State.Idle || state == State.Wander || state == State.Search);
+
         state = newState;
         stateTimer = 0f;
 
@@ -178,6 +191,8 @@ public class ZombieAI : MonoBehaviour
             hasHit = false;
             Attacked?.Invoke();
         }
+
+        if (noticed) Alerted?.Invoke();
     }
 
     private void UpdateIdle()

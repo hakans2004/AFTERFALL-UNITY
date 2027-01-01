@@ -27,11 +27,17 @@ public class ZombieType : ScriptableObject
     [SerializeField] private float attackDamage = 15f;
     [SerializeField] private float staggerDuration = 1.4f;
 
+    [Header("Voice")]
+    [SerializeField] private ZombieSounds sounds;               // can be shared by types
+    [SerializeField] private float voicePitch = 1f;             // higher = shriller
+
     [Header("Look (to tell types apart)")]
     [SerializeField] private bool useTint;
     [SerializeField] private Color tint = Color.white;
 
     public ZombieAI Prefab => prefab;
+    public ZombieSounds Sounds => sounds;
+    public float VoicePitch => voicePitch;
     public float MaxHealth => maxHealth;
     public bool HeadshotKills => headshotKills;
     public float HeadDamageMultiplier => headDamageMultiplier;
