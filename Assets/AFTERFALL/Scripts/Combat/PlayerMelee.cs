@@ -25,12 +25,16 @@ public class PlayerMelee : MonoBehaviour
     // The weapon of the current or last swing.
     public MeleeWeaponData SwungWeapon => weapon;
 
+    // Seconds since the swing started. Used to time the whoosh sound.
+    public float SwingTime => timer;
+
     private PlayerInputReader input;
     private PlayerStamina stamina;
     private PlayerCrouch crouch;
     private PlayerFirearm firearm;
     private PlayerEquipment equipment;
     private MeleeWeaponData weapon;       // the one being swung
+    private PlayerItemUse itemUse;
 
     private float timer;
     private bool hasHit;
@@ -44,6 +48,9 @@ public class PlayerMelee : MonoBehaviour
         equipment = GetComponent<PlayerEquipment>();
     }
 
+    // Start, because PlayerInventory adds PlayerItemUse in its Awake.
+    private void Start() => itemUse = GetComponent<PlayerItemUse>();
+
     private void Update()
     {
         if (IsAttacking)
@@ -52,7 +59,8 @@ public class PlayerMelee : MonoBehaviour
         }
         // Only with a melee weapon in hand.
         else if (input.AttackPressed && !stamina.IsExhausted
-            && equipment.Melee != null && !firearm.IsBusy)
+            && equipment.Melee != null && !firearm.IsBusy
+            && (itemUse == null || !itemUse.IsUsing))
         {
             StartSwing();
         }

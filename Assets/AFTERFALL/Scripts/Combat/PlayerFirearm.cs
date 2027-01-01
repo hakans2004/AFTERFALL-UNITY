@@ -28,6 +28,7 @@ public class PlayerFirearm : MonoBehaviour
     public event Action ReloadStarted;
     public event Action<bool> TargetHit;                   // true = it killed
     public event Action HeadHit;                           // a stronger marker
+    public event Action<Vector3, bool> Impacted;           // where a bullet landed, true = flesh
 
     // The gun in hand, or null.
     private FirearmData Gun => equipment.Firearm;
@@ -44,7 +45,11 @@ public class PlayerFirearm : MonoBehaviour
         HasGun && Gun.ReloadTime > 0f ? reloadTimer / Gun.ReloadTime : 1f;
 
     // "enabled" is false after death, which also ends aiming.
-    public bool IsAiming => enabled && HasGun && input.IsAimHeld && !melee.IsAttacking;
+    public bool IsAiming => enabled && HasGun && input.IsAimHeld && !melee.IsAttacking && !IsUsingItem;
+
+    // Eating, drinking or bandaging.
+    private bool IsUsingItem => itemUse != null && itemUse.IsUsing;
+    private PlayerItemUse itemUse;
     public bool IsBusy => IsAiming || IsReloading;
 
     // Size of the cone a shot can land in, in degrees. The crosshair draws it.
@@ -86,6 +91,9 @@ public class PlayerFirearm : MonoBehaviour
 
         CreateFlash();
     }
+
+    // Start, because PlayerInventory adds PlayerItemUse in its Awake.
+    private void Start() => itemUse = GetComponent<PlayerItemUse>();
 
     private void Update()
     {
@@ -249,6 +257,9 @@ public class PlayerFirearm : MonoBehaviour
 
         Health target = hit.collider.GetComponentInParent<Health>();
 
+        // Anything with Health is a body (dead ones too); the rest is hard.
+        Impacted?.Invoke(hit.point, target != null);
+
         if (target != null && !target.IsDead)
         {
             target.TakeDamage(Gun.Damage, hit.point, direction * Gun.HitPush);
@@ -311,12 +322,13 @@ public class PlayerFirearm : MonoBehaviour
 
         TargetHit?.Invoke(head.Health.IsDead);
         HeadHit?.Invoke();
+        Impacted?.Invoke(head.Center, true);
     }
 
     private void StartReload()
     {
         // Nothing to do with a full magazine or no spare ammo.
-        if (RoundsInMagazine >= Gun.MagazineSize || ReserveRounds <= 0 || melee.IsAttacking) return;
+        if (RoundsInMagazine >= Gun.MagazineSize || ReserveRounds <= 0 || melee.IsAttacking || IsUsingItem) return;
 
         IsReloading = true;
         reloadTimer = 0f;

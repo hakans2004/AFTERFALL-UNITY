@@ -27,6 +27,11 @@ public class PlayerAnimator : MonoBehaviour
     [Tooltip("Crouched reload clip. It can have a different length from the standing one.")]
     [SerializeField] private AnimationClip crouchReloadClip;
 
+    [Tooltip("Item clips. Their length is used to fit them to the item's Use Time.")]
+    [SerializeField] private AnimationClip eatClip;
+    [SerializeField] private AnimationClip drinkClip;
+    [SerializeField] private AnimationClip bandageClip;
+
     [Header("Smoothing")]
     [SerializeField] private float dampTime = 0.1f;   // seconds, higher = softer blending
 
@@ -41,6 +46,12 @@ public class PlayerAnimator : MonoBehaviour
     private static readonly int AttackId = Animator.StringToHash("Attack");
     private static readonly int FireId = Animator.StringToHash("Fire");
     private static readonly int HitId = Animator.StringToHash("Hit");
+    private static readonly int IsUsingId = Animator.StringToHash("IsUsing");
+    private static readonly int UseTypeId = Animator.StringToHash("UseType");
+    private static readonly int UseSpeedId = Animator.StringToHash("UseSpeed");
+
+    private PlayerItemUse itemUse;
+    private bool hasUseParameters;      // false until you add them to the Animator
 
     private CharacterController controller;
     private PlayerCrouch crouch;
@@ -65,6 +76,23 @@ public class PlayerAnimator : MonoBehaviour
 
         // Our code moves the player, so the animation must not move it too.
         animator.applyRootMotion = false;
+    }
+
+    private void Start()
+    {
+        itemUse = GetComponent<PlayerItemUse>();
+
+        // Setting a parameter that does not exist fills the Console with
+        // warnings, so check first. The animations can be added later.
+        int found = 0;
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            int id = parameter.nameHash;
+            if (id == IsUsingId || id == UseTypeId || id == UseSpeedId) found++;
+        }
+
+        hasUseParameters = found == 3;
     }
 
     private void OnDestroy()
@@ -108,6 +136,25 @@ public class PlayerAnimator : MonoBehaviour
         // and the animation then stops too.
         animator.SetBool(IsReloadingId, firearm.IsReloading);
         animator.SetFloat(ReloadSpeedId, ReloadSpeed());
+
+        UpdateItemUse();
+    }
+
+    private void UpdateItemUse()
+    {
+        if (!hasUseParameters || itemUse == null) return;
+
+        animator.SetBool(IsUsingId, itemUse.IsUsing);
+        if (!itemUse.IsUsing) return;
+
+        ConsumableData item = itemUse.Item;
+        animator.SetInteger(UseTypeId, (int)item.Animation);
+
+        AnimationClip clip = item.Animation == UseAnimation.Eat ? eatClip
+            : item.Animation == UseAnimation.Drink ? drinkClip
+            : bandageClip;
+
+        animator.SetFloat(UseSpeedId, clip != null ? clip.length / item.UseTime : 1f);
     }
 
     // Example: a 3 second clip and a 1.8 second reload play at 3 / 1.8 = 1.67x.

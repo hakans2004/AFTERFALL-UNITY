@@ -630,6 +630,50 @@ MonoBehaviour:
   crouchPitch: 0.85
   pitchVariation: 0.06
   runSpeedThreshold: 3.5
+--- !u!114 &1105623965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907657646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20bfcee34cee2f4419377b33870e96c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVoice
+  hurtSounds:
+  - {fileID: 8300000, guid: 3a8135cf58cea2d43a201be01bcd28c6, type: 3}
+  - {fileID: 8300000, guid: 90f67859a331f6c4399fa511aa10b467, type: 3}
+  - {fileID: 8300000, guid: 6a30a48890122c0439880d6c658f5847, type: 3}
+  - {fileID: 8300000, guid: 8c6da1860be48b843b24e01fb1f0eef0, type: 3}
+  - {fileID: 8300000, guid: 5dec82a9e38e6d749b736af424434e67, type: 3}
+  deathSounds:
+  - {fileID: 8300000, guid: d6f6edf809436b44486575ab036cca8f, type: 3}
+  - {fileID: 8300000, guid: 03de6af4ccafdf3408c6a80884daee56, type: 3}
+  volume: 0.8
+  hurtGap: 0.4
+--- !u!114 &1105623966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907657646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b1e1c7f9cecda94f974411db2a8ca6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombatAudio
+  fleshImpacts:
+  - {fileID: 8300000, guid: 10f0c52635e72be43bbb89b09c17134e, type: 3}
+  - {fileID: 8300000, guid: 828a5321cc2fec945951dcd6695526cf, type: 3}
+  - {fileID: 8300000, guid: c0c8bc577b9df04438f1a0129ff77160, type: 3}
+  hardImpacts:
+  - {fileID: 8300000, guid: 313356c239bcd7f44ac1d64cb4ff285c, type: 3}
+  - {fileID: 8300000, guid: 3e8ba8a595f693d4e9dbc008b3dacae1, type: 3}
+  impactVolume: 0.8
+  impactHearingDistance: 30
 --- !u!1 &1166904881
 GameObject:
   m_ObjectHideFlags: 0
@@ -1868,6 +1912,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4701081843059039285, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1105623964}
+    - targetCorrespondingSourceObject: {fileID: 4701081843059039285, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1105623966}
+    - targetCorrespondingSourceObject: {fileID: 4701081843059039285, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1105623965}
   m_SourcePrefab: {fileID: 100100000, guid: aab1c37c6fa55e54d91fac6ad885a361, type: 3}
 --- !u!1001 &2037014798189544298
 PrefabInstance:

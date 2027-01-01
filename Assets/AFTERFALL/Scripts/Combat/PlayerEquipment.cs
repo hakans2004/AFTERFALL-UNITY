@@ -102,6 +102,12 @@ public class PlayerEquipment : MonoBehaviour
         }
     }
 
+    // Hides the weapon while both hands are busy with an item.
+    public void SetModelVisible(bool visible)
+    {
+        if (model != null) model.SetActive(visible);
+    }
+
     private void ShowModel(WeaponData weapon)
     {
         if (model != null) Destroy(model);

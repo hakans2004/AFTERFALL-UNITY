@@ -17,3 +17,8 @@ MonoBehaviour:
   hungerRestore: 30
   thirstRestore: 0
   healthRestore: 0
+  animation: 0
+  useTime: 4
+  cooldown: 2
+  useSounds: []
+  useVolume: 0.8

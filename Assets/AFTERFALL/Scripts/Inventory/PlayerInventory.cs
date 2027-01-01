@@ -33,6 +33,12 @@ public class PlayerInventory : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<Health>();
+
+        // Handles the time it takes to eat, drink or bandage.
+        if (!TryGetComponent(out PlayerItemUse _))
+        {
+            gameObject.AddComponent<PlayerItemUse>();
+        }
     }
 
     // Adds one weapon and returns its slot, or null if the inventory is full.
@@ -108,7 +114,17 @@ public class PlayerInventory : MonoBehaviour
         // Weapons are not used up: they move into the hand.
         if (slot.Item is WeaponData)
         {
+            // Reaching for a weapon stops eating or bandaging.
+            if (TryGetComponent(out PlayerItemUse itemUse)) itemUse.Cancel();
+
             if (TryGetComponent(out PlayerEquipment equipment)) equipment.Equip(slot);
+            return;
+        }
+
+        // Food and medicine take time: PlayerItemUse applies them at the end.
+        if (slot.Item is ConsumableData consumable)
+        {
+            if (TryGetComponent(out PlayerItemUse user)) user.Begin(consumable);
             return;
         }
 

@@ -45,6 +45,7 @@ public class PlayerMovement : MonoBehaviour
     private PlayerMelee melee;
     private PlayerFirearm firearm;
     private PlayerHurtFeedback hurt;
+    private PlayerItemUse itemUse;
 
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
@@ -61,7 +62,12 @@ public class PlayerMovement : MonoBehaviour
         firearm = GetComponent<PlayerFirearm>();
     }
 
-    private void Start() => hurt = GetComponent<PlayerHurtFeedback>();
+    private void Start()
+    {
+        // Both are added by other scripts in Awake.
+        hurt = GetComponent<PlayerHurtFeedback>();
+        itemUse = GetComponent<PlayerItemUse>();
+    }
 
     private void Update()
     {
@@ -74,9 +80,11 @@ public class PlayerMovement : MonoBehaviour
 
         bool isAiming = firearm != null && firearm.IsAiming;
 
+        bool isUsingItem = itemUse != null && itemUse.IsUsing;
+
         // Sprint only when moving mostly forward and not exhausted.
         bool wantsToSprint = input.IsSprintHeld && moveInput.y > 0.5f && !stamina.IsExhausted
-            && !melee.IsAttacking && !isAiming;
+            && !melee.IsAttacking && !isAiming && !isUsingItem;
 
         // Sprinting stands the player up, if there is room.
         if (wantsToSprint)
@@ -106,6 +114,12 @@ public class PlayerMovement : MonoBehaviour
         }
 
         speed *= boost;
+
+        // Slow while eating, drinking or bandaging.
+        if (isUsingItem)
+        {
+            speed = Mathf.Min(speed, itemUse.MoveSpeed);
+        }
 
         // A flinch after being hit.
         if (hurt != null)

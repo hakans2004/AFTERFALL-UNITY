@@ -53,6 +53,13 @@ public class InventoryHud : MonoBehaviour
         }
 
         promptText.text = interactor.Current != null ? "[E] " + interactor.Current.Prompt : "";
+
+        // While an item is being used, show how far it is instead.
+        if (inventory.TryGetComponent(out PlayerItemUse itemUse) && itemUse.IsUsing)
+        {
+            promptText.text = itemUse.Item.DisplayName + "  "
+                + Mathf.RoundToInt(itemUse.Progress * 100f) + "%";
+        }
         inventoryText.text = isOpen ? BuildList() : "";
     }
 

@@ -30,3 +30,12 @@ MonoBehaviour:
   hitDelay: 0.65
   swingDuration: 1.55
   staminaCost: 15
+  swingSounds:
+  - {fileID: 8300000, guid: 84dcee217b773fb47b49794cd98f4066, type: 3}
+  - {fileID: 8300000, guid: 49620045a6371974682548c47f57eaa8, type: 3}
+  hitSounds:
+  - {fileID: 8300000, guid: 187afce43453fec4db2c645e83e07add, type: 3}
+  - {fileID: 8300000, guid: 9792e7646da02e74db187da6269a6d2f, type: 3}
+  swingSoundLead: 0.2
+  swingVolume: 0.6
+  hitVolume: 0.9
