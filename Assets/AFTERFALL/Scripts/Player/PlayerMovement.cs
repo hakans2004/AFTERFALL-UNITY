@@ -105,7 +105,9 @@ public class PlayerMovement : MonoBehaviour
         // |x * y| * 2 is 0 when moving straight and 1 at a full 45 degree diagonal.
         // It is applied after the aim limit below, so aiming diagonally gets it too.
         float diagonalAmount = Mathf.Clamp01(Mathf.Abs(moveInput.x * moveInput.y) * 2f);
-        float boost = crouch.IsCrouching ? 1f : Mathf.Lerp(1f, diagonalBoost, diagonalAmount);
+        float boost = crouch.IsCrouching || isSprinting
+            ? 1f
+            : Mathf.Lerp(1f, diagonalBoost, diagonalAmount);
 
         // Aiming is slow and careful.
         if (isAiming)
@@ -142,8 +144,19 @@ public class PlayerMovement : MonoBehaviour
         // A swing also turns the body, so attacks go where the camera looks.
         if (moveInput.sqrMagnitude > 0.01f || melee.IsAttacking || isAiming)
         {
+            // While sprinting, the body faces where it runs, so the forward
+            // run clip also fits diagonal sprinting. Atan2 turns the input
+            // into an angle: 0 = forward, 45 = forward right.
+            Quaternion bodyRotation = cameraYaw;
+
+            if (isSprinting)
+            {
+                float angle = Mathf.Atan2(moveInput.x, moveInput.y) * Mathf.Rad2Deg;
+                bodyRotation = cameraYaw * Quaternion.Euler(0f, angle, 0f);
+            }
+
             transform.rotation = Quaternion.RotateTowards(
-                transform.rotation, cameraYaw, turnSpeed * Time.deltaTime);
+                transform.rotation, bodyRotation, turnSpeed * Time.deltaTime);
         }
 
         // Do not let falling speed build up while standing on the ground.
